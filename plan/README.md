@@ -41,3 +41,7 @@ Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scop
 - Include source excerpts for entities and relationships where possible.
 - Use neutral language and do not imply guilt.
 - Preserve uncertainty and do not invent missing information.
+
+## Progress notes
+
+- Session 1 draft: a simplified source-linked contract is documented in the repository-root [`DATA-CONTRACT.md`](../DATA-CONTRACT.md), with a fictional fixture in [`fixtures/sample-extraction.json`](../fixtures/sample-extraction.json). The original session plan remains unchanged.

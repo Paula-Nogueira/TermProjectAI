@@ -26,3 +26,7 @@ The implementation sessions will establish the local run commands. Session 2 wil
 - Link entities and relationships to supporting transcript passages where possible.
 - Use neutral language and do not imply guilt.
 - Treat extraction as a draft; preserve uncertainty and do not invent missing information.
+
+## Project workflow rule
+
+- Keep the original files in `plan/` unchanged. Record session progress and decisions in `plan/README.md`; put additional explanations, contracts, or implementation notes in separate files outside the original session plans.
