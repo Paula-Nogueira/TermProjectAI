@@ -1,39 +1,28 @@
 # True Crime Transcript Pegboard
 
-A first-version web app for turning a true-crime podcast transcript into a source-linked case board. The planned workflow accepts pasted transcript text, extracts a draft of key people and events with their relationships, and presents them as a non-editable pegboard.
+A web app that turns a true-crime podcast transcript into a source-linked case board. The core journey is: paste a transcript, receive a draft extraction, view its people, events, and relationships on a non-editable pegboard, then inspect the transcript evidence behind an item.
 
 ## First-version scope
 
 - Paste and submit transcript text.
-- Extract people, events, and transcript-stated connections to each other and the case.
-- Display a fixed-layout board with cards and labeled connections.
-- Let users inspect supporting transcript excerpts.
-- Show loading, empty-input, and error states.
+- Receive structured extraction JSON containing case entities, relationships, and supporting excerpts.
+- Render the result as a fixed-layout board with labeled connections.
+- Select a board item to inspect its source excerpt.
+- Show clear loading, empty-input, and error states.
 
-Audio transcription, saved investigations, sharing, and editing or dragging the board are outside the initial scope. Account creation and login are planned for Session 5; Firebase Authentication will handle credentials so the app does not store passwords.
+Firebase Authentication is required in the first version. Audio transcription, saved investigations, sharing, and editing or dragging the board are out of scope; authentication does not add investigation persistence.
 
 ## Project status
 
-The repository currently contains a starter HTML page and empty `app.js` and `style.css`. Implementation is planned in ordered sessions under [`plan/`](plan/README.md). Start with [Session 0](plan/00-product-planning.md), which records the decisions from the initial planning conversation, then complete Sessions 1-5 in sequence.
+The repository contains a starter HTML page and empty `app.js` and `style.css`. Implementation is planned in small, user-story-focused sessions under [`plan/`](plan/README.md). Start with [Session 0](plan/00-product-planning.md), then follow the order in the plan README.
 
-## Planned local development
+## Local development
 
-The initial prototype can run as a static page using sample extraction results. The later extraction session will add a small local backend so any AI service key stays server-side. Once the backend and its run commands are implemented, update this section with exact setup steps. Do not put API keys in `app.js` or other browser files.
-
-## Plan and session prompts
-
-Each session file describes its goal, responsibilities, deliverables, acceptance criteria, and a ready-to-paste invocation prompt. Start a new Codex task or conversation in this repository and paste the prompt from the session you want to complete. Work through the sessions in order:
-
-0. [Product planning](plan/00-product-planning.md)
-1. [Scope and data contract](plan/01-scope-and-data-contract.md)
-2. [Interface and sample board](plan/02-interface-and-sample-board.md)
-3. [Extraction service](plan/03-extraction-service.md)
-4. [Integration and polish](plan/04-integration-and-polish.md)
-5. [Firebase Authentication](plan/05-firebase-authentication.md)
+The implementation sessions will establish the local run commands. Session 2 will add the local extraction backend, and Session 5 will require Firebase sign-in and protect that endpoint. The backend must read the AI service key from a server-side environment variable; never put that key in `app.js` or other browser files. Update this README with exact startup steps as they are implemented.
 
 ## Product guardrails
 
 - Treat extracted details as claims from the transcript, not verified facts.
-- Link cards and relationships to supporting transcript passages where possible.
+- Link entities and relationships to supporting transcript passages where possible.
 - Use neutral language and do not imply guilt.
-- Treat extraction as a draft and handle uncertainty explicitly.
+- Treat extraction as a draft; preserve uncertainty and do not invent missing information.

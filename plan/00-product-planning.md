@@ -19,9 +19,11 @@ Record the initial product decisions made while planning the website. This is th
 
 - Session 0 captures product scope and invocation guidance.
 - Session 1 defines the shared response format and a fictional fixture.
-- Session 2 builds the page and a sample fixed-layout board.
-- Session 3 creates the backend extraction endpoint and local setup documentation.
-- Session 4 connects the UI to the endpoint and polishes errors, evidence display, and setup instructions.
+- Session 2 completes transcript submission through to visible extraction JSON.
+- Session 3 renders supplied extraction JSON as a fixed pegboard.
+- Session 4 connects transcript submission to the pegboard as a complete end-to-end flow.
+- Session 5 adds required Firebase Authentication and protects transcript extraction.
+- Session 6 lets users inspect the evidence behind a selected board item.
 
 ## Deliverable
 

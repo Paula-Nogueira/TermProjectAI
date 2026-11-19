@@ -30,4 +30,4 @@ Agree on a small, stable JSON shape shared by the browser UI and the extraction 
 
 ## Invocation prompt
 
-> Read `plan/01-scope-and-data-contract.md` and complete this session in the repository. Inspect the existing files, define the smallest useful JSON contract for the first-version pegboard, and add a fictional sample fixture. Keep the data model neutral and source-linked. Do not build the UI or call an AI service yet. Summarize the files changed and any decisions made.
+> Read `plan/01-scope-and-data-contract.md` and `plan/README.md`, then complete this session in the repository. Define the smallest useful JSON contract for the transcript-to-JSON story and the pegboard, and add a fictional sample fixture. Keep the data model neutral and source-linked. Do not build the UI or call an AI service yet. Summarize the files changed and any decisions made.
