@@ -45,3 +45,5 @@ Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scop
 ## Progress notes
 
 - Session 1 draft: a simplified source-linked contract is documented in the repository-root [`DATA-CONTRACT.md`](../DATA-CONTRACT.md), with a fictional fixture in [`fixtures/sample-extraction.json`](../fixtures/sample-extraction.json). The original session plan remains unchanged.
+- Session 2: implemented the browser transcript form and validated JSON output. Development uses a locally running Ollama service called directly from the page, so it needs no Node backend or cloud API key; see the root README for startup steps. The provider adapter interface should remain compatible with external AI APIs, which must be called through a server endpoint that keeps credentials out of browser code. That endpoint and an external-provider adapter remain future work. This session does not include the pegboard.
+- Architecture decision: use local Ollama during development while keeping the provider interface extensible to external AI APIs. Never place external API credentials in browser code.

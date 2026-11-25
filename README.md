@@ -12,13 +12,22 @@ A web app that turns a true-crime podcast transcript into a source-linked case b
 
 Firebase Authentication is required in the first version. Audio transcription, saved investigations, sharing, and editing or dragging the board are out of scope; authentication does not add investigation persistence.
 
-## Project status
-
-The repository contains a starter HTML page and empty `app.js` and `style.css`. Implementation is planned in small, user-story-focused sessions under [`plan/`](plan/README.md). Start with [Session 0](plan/00-product-planning.md), then follow the order in the plan README.
-
 ## Local development
 
-The implementation sessions will establish the local run commands. Session 2 will add the local extraction backend, and Session 5 will require Firebase sign-in and protect that endpoint. The backend must read the AI service key from a server-side environment variable; never put that key in `app.js` or other browser files. Update this README with exact startup steps as they are implemented.
+During development, this version uses [Ollama](https://ollama.com/download), which runs a model on your computer. The provider adapter interface is designed to support external AI APIs too. Remote providers must be called through a server endpoint that keeps API credentials out of browser code; that endpoint is not implemented yet.
+
+1. Install and start Ollama.
+2. In PowerShell, download a model, for example: `ollama pull llama3.2`.
+3. If opening `Index.html` directly causes a browser connection error, allow file pages in Ollama: quit Ollama from the taskbar, add the Windows user environment variable `OLLAMA_ORIGINS` with value `*`, then start Ollama again. Ollama documents this setting for allowing additional browser origins; a file opened from disk has the opaque `null` origin, which cannot be allowlisted by name. Remove this setting after local experimentation if you do not need it.
+4. Open `Index.html` in your browser, choose the downloaded model, paste a transcript, and select **Extract information**. Use **Refresh models** after downloading a model if the page was already open.
+
+The page calls Ollama at `http://localhost:11434` directly. It checks the returned JSON in the browser, including unique IDs, valid relationship endpoints, and verbatim transcript excerpts. With Ollama, transcript text stays on your computer, subject to Ollama and your selected local model. No API secret is used.
+
+### Adding another model provider
+
+The **AI provider** menu is populated from the adapters registered in [`providers.js`](providers.js). Each adapter implements `listModels()` and `generate({ model, prompt })`; [`app.js`](app.js) handles the transcript form and validates output the same way for every adapter. Ollama is the only adapter configured now. To add an external API, implement an adapter that calls a server endpoint; keep its API key on that server rather than in browser JavaScript. This provider interface is the compatibility seam, but external API calls are not available until that endpoint and adapter are added.
+
+This browser-only setup depends on Ollama being installed and running. The pegboard, authentication, and evidence inspection remain later sessions in [`plan/README.md`](plan/README.md).
 
 ## Product guardrails
 

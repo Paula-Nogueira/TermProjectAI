@@ -1,11 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Turn a podcast transcript into a source-linked draft extraction.">
+  <title>Transcript extraction</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="providers.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
+
 <body>
-    
+  <main class="container">
+    <header class="page-header">
+      <p class="eyebrow">Research workspace</p>
+      <h1>Transcript extraction</h1>
+      <p>Paste a podcast transcript to create a draft summary of the case, people, events, and stated relationships,
+        with supporting excerpts.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="transcript-heading">
+      <h2 id="transcript-heading">Transcript</h2>
+      <form id="transcript-form">
+        <label for="provider">AI provider</label>
+        <select id="provider" required aria-describedby="provider-help"></select>
+        <p id="provider-help" class="hint model-help">Provider choices come from the adapters in providers.js.</p>
+        <label for="model">Model</label>
+        <div class="model-row">
+          <select id="model" required aria-describedby="model-help">
+            <option value="">Choose a provider first</option>
+          </select>
+          <button id="refresh-models" class="secondary-button" type="button">Refresh models</button>
+        </div>
+        <p id="model-help" class="hint model-help">Choose an available model from the selected provider.</p>
+        <label for="transcript">Paste transcript text</label>
+        <textarea id="transcript" name="transcript" rows="12" maxlength="50000"
+          placeholder="Paste transcript text here…" required aria-describedby="transcript-help"></textarea>
+        <div class="form-footer">
+          <p id="transcript-help" class="hint">Up to 50,000 characters. Transcript text is sent to the selected
+            provider.</p>
+          <button id="submit-button" type="submit">Extract information</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Ready when you are.</p>
+    </section>
+
+    <section class="panel result-panel" aria-labelledby="result-heading">
+      <div class="result-heading">
+        <div>
+          <h2 id="result-heading">Extraction JSON</h2>
+          <p class="hint">Draft claims derived from the transcript. They are not independently verified.</p>
+        </div>
+        <button id="copy-button" class="secondary-button" type="button" disabled>Copy JSON</button>
+      </div>
+      <pre id="result" tabindex="0"
+        aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
+    </section>
+  </main>
 </body>
+
 </html>
