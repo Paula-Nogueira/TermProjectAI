@@ -1,3 +1,4 @@
+(() => {
 // Fictional fixture matching fixtures/sample-extraction.json. Keeping it here
 // lets the board open directly from disk without requiring a local web server.
 const sample = {
@@ -33,6 +34,7 @@ const cardWidth = 300;
 const columnX = { people: 24, case: 400, events: 776 };
 const firstRowY = 202;
 const rowGap = 218;
+let activeData = null;
 
 function makeSvg(tag, attributes = {}) {
   const element = document.createElementNS(svgNS, tag);
@@ -115,15 +117,9 @@ function drawConnections(relationships) {
 }
 
 function renderBoard(data) {
-  const people = Array.isArray(data.people) ? data.people.filter((item) => item && typeof item.id === "string") : [];
-  const events = Array.isArray(data.events) ? data.events.filter((item) => item && typeof item.id === "string") : [];
-  const relationships = Array.isArray(data.relationships) ? data.relationships.filter((item) => item && typeof item.from === "string" && typeof item.to === "string") : [];
-  const caseItem = data.case && typeof data.case.id === "string" ? data.case : null;
-  const all = [...(caseItem ? [caseItem] : []), ...people, ...events];
-  const seen = new Set(caseItem ? [caseItem.id] : []);
-  const uniquePeople = people.filter((item) => !seen.has(item.id) && seen.add(item.id));
-  const uniqueEvents = events.filter((item) => !seen.has(item.id) && seen.add(item.id));
-  const uniqueCase = caseItem;
+  activeData = data;
+  const { caseItem: uniqueCase, people: uniquePeople, events: uniqueEvents, relationships } = window.BoardData.prepareBoardData(data);
+  const all = [...(uniqueCase ? [uniqueCase] : []), ...uniquePeople, ...uniqueEvents];
 
   nodeLayer.replaceChildren();
   svg.replaceChildren();
@@ -137,5 +133,16 @@ function renderBoard(data) {
   status.textContent = `${missingCase ? "Case card unavailable · " : ""}Read-only board · ${uniquePeople.length} people · ${uniqueEvents.length} events · ${relationships.length} relationships${all.length === 0 ? " · No case data supplied" : ""}`;
 }
 
-renderBoard(sample);
-window.addEventListener("resize", () => drawConnections(sample.relationships));
+window.renderPegboard = renderBoard;
+window.clearPegboard = () => {
+  activeData = null;
+  nodeLayer.replaceChildren();
+  svg.replaceChildren();
+  status.textContent = "No current extraction is shown.";
+};
+
+if (document.querySelector(".board-page")) renderBoard(sample);
+window.addEventListener("resize", () => {
+  if (activeData) drawConnections(Array.isArray(activeData.relationships) ? activeData.relationships : []);
+});
+})();

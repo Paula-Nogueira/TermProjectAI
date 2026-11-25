@@ -2,7 +2,7 @@
 
 Project overview and current status: [root README](../README.md).
 
-This roadmap is organized around complete user actions and visible outcomes. Sessions 2-4 build the core experience in slices, Session 5 adds required Firebase Authentication, and Session 6 adds evidence inspection.
+This roadmap is organized around complete user actions and visible outcomes. Sessions 2-4 build the core experience in slices, Session 5 adds required Firebase Authentication, Session 6 adds evidence inspection, and Session 7 strengthens automated regression coverage for case-focused extraction.
 
 ## First-version scope
 
@@ -26,12 +26,13 @@ Audio transcription, saved investigations, sharing, and board editing are out of
 | [04 — End-to-end pegboard](04-connect-transcript-to-pegboard.md) | Submit transcript → see the resulting board | Connected user journey |
 | [05 — Firebase Authentication](05-firebase-authentication.md) | Sign in → use protected transcript extraction and pegboard | Required authenticated flow |
 | [06 — Inspect evidence](06-inspect-source-evidence.md) | Select a board item → see its supporting excerpt | Evidence detail interaction |
+| [07 — Case-focus regression tests](07-case-focus-regression-tests.md) | Review case-focused extraction rules → catch regressions automatically | Offline regression suite and optional model evaluation |
 
-Session 2 is complete on its own: it ends with JSON visible in the page and does not require the board. Session 3 is independently demonstrable with the fictional fixture. Session 4 connects the existing transcript and board slices. Session 5 makes authentication mandatory for the end-to-end flow; Session 6 adds evidence inspection to the finished board.
+Session 2 is complete on its own: it ends with JSON visible in the page and does not require the board. Session 3 is independently demonstrable with the fictional fixture. Session 4 connects the existing transcript and board slices. Session 5 makes authentication mandatory for the end-to-end flow; Session 6 adds evidence inspection to the finished board. Session 7 adds automated regression coverage for the case-focused extraction behavior introduced in Session 4 follow-up.
 
 ## How to invoke a session
 
-Start a new Codex task or conversation in the project and paste the **Invocation prompt** from the relevant session file. Each prompt asks Codex to read its brief and prerequisites. Work in order, review the result against that session's acceptance criteria, and update the root README when a session changes actual setup instructions. Also follow the supplemental [testing requirements for Sessions 0–3](testing-requirements.md); report automated and manual check results in the session summary.
+Start a new Codex task or conversation in the project and paste the **Invocation prompt** from the relevant session file. Each prompt asks Codex to read its brief and prerequisites. Work in order, review the result against that session's acceptance criteria, and update the root README when a session changes actual setup instructions. Also follow the supplemental [testing requirements](testing-requirements.md): run the automated suite, add focused tests for new browser-independent logic where relevant, and report automated and manual check results in the session summary.
 
 Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scope-and-data-contract.md`, then complete that user story in this repository. Follow its acceptance criteria.”
 
@@ -47,5 +48,8 @@ Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scop
 - Session 1 draft: a simplified source-linked contract is documented in the repository-root [`DATA-CONTRACT.md`](../DATA-CONTRACT.md), with a fictional fixture in [`fixtures/sample-extraction.json`](../fixtures/sample-extraction.json). The original session plan remains unchanged.
 - Session 2: implemented the browser transcript form and validated JSON output. Development uses a locally running Ollama service called directly from the page, so it needs no Node backend or cloud API key; see the root README for startup steps. The provider adapter interface should remain compatible with external AI APIs, which must be called through a server endpoint that keeps credentials out of browser code. That endpoint and an external-provider adapter remain future work. This session does not include the pegboard.
 - Session 3: added `board.html` and `board.js` for a fixed, read-only pegboard using the fictional sample extraction. Relationship connectors and labels are drawn in SVG. Open `board.html` directly or follow the link from `Index.html`; the board works without Ollama.
+- Session 4: connected validated transcript extractions in `Index.html` to the reusable renderer in `board.js`. Successful submissions show their JSON and matching read-only board. Each submit attempt clears prior results first, so empty input and failures cannot leave stale claims displayed as current. `board.html` remains a standalone sample; local startup steps are in the root README.
+- Session 4 testing follow-up: extracted DOM-independent board data preparation into `board-data.js` and added regression tests for unique cards, valid relationship endpoints, and empty/partial data. The automated suite passes (9 tests); browser checks remain manual.
+- Session 7 planned: add offline regression tests for case-focused extraction, with optional model-backed evaluation kept separate from the deterministic test suite.
 - Architecture decision: use local Ollama during development while keeping the provider interface extensible to external AI APIs. Never place external API credentials in browser code.
 - Test setup: added dependency-free Node.js tests for the extraction validator and fixture. Run them from the project folder with `node --test`; on Windows PowerShell, `npm.cmd test` is also available. See the root README and [testing requirements](testing-requirements.md).

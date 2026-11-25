@@ -1,6 +1,6 @@
 # True Crime Transcript Pegboard
 
-A web app that turns a true-crime podcast transcript into a source-linked case board. The core journey is: paste a transcript, receive a draft extraction, view its people, events, and relationships on a non-editable pegboard, then inspect the transcript evidence behind an item.
+A web app that turns a true-crime podcast transcript into a source-linked case board. Paste a transcript, receive a validated draft extraction, and view its people, events, and relationships on a non-editable pegboard. Evidence inspection is planned for a later session.
 
 ## First-version scope
 
@@ -19,9 +19,9 @@ During development, this version uses [Ollama](https://ollama.com/download), whi
 1. Install and start Ollama.
 2. In PowerShell, download a model, for example: `ollama pull llama3.2`.
 3. If opening `Index.html` directly causes a browser connection error, allow file pages in Ollama: quit Ollama from the taskbar, add the Windows user environment variable `OLLAMA_ORIGINS` with value `*`, then start Ollama again. Ollama documents this setting for allowing additional browser origins; a file opened from disk has the opaque `null` origin, which cannot be allowlisted by name. Remove this setting after local experimentation if you do not need it.
-4. Open `Index.html` in your browser, choose the downloaded model, paste a transcript, and select **Extract information**. Use **Refresh models** after downloading a model if the page was already open.
+4. Open `Index.html` in your browser, choose the downloaded model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page. Use **Refresh models** after downloading a model if the page was already open.
 
-To view the fictional fixture as a pegboard without starting Ollama, open `board.html` in your browser, or follow **Open the sample pegboard** from `Index.html`. The board is fixed and read-only; scroll horizontally on narrow screens to inspect all three columns.
+To view the fictional fixture as a pegboard without starting Ollama, open `board.html` in your browser, or follow **Open the fictional sample pegboard** from `Index.html`. Both boards are fixed and read-only; scroll horizontally on narrow screens to inspect all three columns.
 
 ## Run the tests
 
@@ -31,7 +31,7 @@ The extraction contract checks use Node.js's built-in test runner; no test frame
 node --test
 ```
 
-This runs `tests/validation.test.js` against the fictional fixture and checks valid data, duplicate IDs, relationship endpoints, verbatim evidence excerpts, and timestamp order. The equivalent package script is `npm.cmd test`; PowerShell may block `npm test` when its script execution policy prevents running the `npm.ps1` wrapper.
+This runs the extraction contract tests and board data preparation tests, including duplicate IDs, relationship endpoints, verbatim evidence excerpts, timestamp order, and empty/partial board data. Add focused automated tests for new browser-independent logic in future sessions and run this suite before marking a session complete. The equivalent package script is `npm.cmd test`; PowerShell may block `npm test` when its script execution policy prevents running the `npm.ps1` wrapper.
 
 The page calls Ollama at `http://localhost:11434` directly. It checks the returned JSON in the browser, including unique IDs, valid relationship endpoints, and verbatim transcript excerpts. With Ollama, transcript text stays on your computer, subject to Ollama and your selected local model. No API secret is used.
 

@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="providers.js" defer></script>
   <script src="validation.js" defer></script>
+  <script src="board-data.js" defer></script>
+  <script src="board.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 
@@ -19,7 +21,7 @@
       <h1>Transcript extraction</h1>
       <p>Paste a podcast transcript to create a draft summary of the case, people, events, and stated relationships,
         with supporting excerpts.</p>
-      <p><a class="board-link" href="board.html">Open the sample pegboard</a></p>
+      <p><a class="board-link" href="board.html">Open the fictional sample pegboard</a></p>
     </header>
 
     <section class="panel" aria-labelledby="transcript-heading">
@@ -58,6 +60,28 @@
       </div>
       <pre id="result" tabindex="0"
         aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
+    </section>
+    <section id="extraction-board" class="panel board-panel" aria-labelledby="board-title" hidden>
+      <div class="board-heading">
+        <div>
+          <h2 id="board-title">Pegboard from this transcript</h2>
+          <p id="board-status" class="hint" role="status" aria-live="polite"></p>
+        </div>
+        <span class="read-only-badge">Read only</span>
+      </div>
+      <div class="board-scroll" tabindex="0" aria-label="Scrollable pegboard">
+        <div id="board-canvas" class="board-canvas">
+          <svg id="connections" class="connections" aria-hidden="true"></svg>
+          <div id="board-nodes" class="board-nodes"></div>
+        </div>
+      </div>
+      <div class="board-legend" aria-label="Board legend">
+        <span><i class="legend-dot case-dot"></i>Case</span>
+        <span><i class="legend-dot person-dot"></i>Person</span>
+        <span><i class="legend-dot event-dot"></i>Event</span>
+        <span>Dashed border = uncertain in transcript</span>
+      </div>
+      <p class="board-footnote">Cards and connections show claims extracted from the submitted transcript; they are not independently verified.</p>
     </section>
   </main>
 </body>
