@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A read-only pegboard view of fictional, transcript-derived extraction data.">
+  <title>Sample pegboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board.js" defer></script>
+</head>
+<body>
+  <main class="container board-page">
+    <header class="page-header">
+      <p class="eyebrow">Research workspace · Sample data</p>
+      <h1>Case pegboard</h1>
+      <p>Fixed, read-only view of transcript-derived claims. The content is fictional and has not been independently verified.</p>
+      <p><a class="board-link" href="Index.html">Back to transcript extraction</a></p>
+    </header>
+    <section class="panel board-panel" aria-labelledby="board-title">
+      <div class="board-heading">
+        <div>
+          <h2 id="board-title">Alderwick Museum survey token</h2>
+          <p id="board-status" class="hint" role="status" aria-live="polite">Read-only board · 0 people · 0 events · 0 relationships</p>
+        </div>
+        <span class="read-only-badge">Read only</span>
+      </div>
+      <div class="board-scroll" tabindex="0" aria-label="Scrollable pegboard">
+        <div id="board-canvas" class="board-canvas">
+          <svg id="connections" class="connections" aria-hidden="true"></svg>
+          <div id="board-nodes" class="board-nodes"></div>
+        </div>
+      </div>
+      <div class="board-legend" aria-label="Board legend">
+        <span><i class="legend-dot case-dot"></i>Case</span>
+        <span><i class="legend-dot person-dot"></i>Person</span>
+        <span><i class="legend-dot event-dot"></i>Event</span>
+        <span>Dashed border = uncertain in transcript</span>
+      </div>
+    </section>
+    <p class="board-footnote">Connections and descriptions reflect what the sample transcript says; they are not verified facts.</p>
+  </main>
+</body>
+</html>

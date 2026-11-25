@@ -1,0 +1,41 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { validateExtraction } = require("../validation.js");
+
+const fixture = JSON.parse(readFileSync("fixtures/sample-extraction.json", "utf8"));
+const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) => item.evidence), ...fixture.events.flatMap((item) => item.evidence), ...fixture.relationships.flatMap((item) => item.evidence)]
+  .map((item) => item.excerpt).join("\n");
+
+test("accepts the fictional fixture when its excerpts occur in the transcript", () => {
+  assert.deepEqual(validateExtraction(fixture, transcript), []);
+});
+
+test("rejects a response that is not an object", () => {
+  assert.match(validateExtraction(null, transcript)[0], /JSON object/);
+});
+
+test("rejects duplicate IDs", () => {
+  const data = structuredClone(fixture);
+  data.people[0].id = data.case.id;
+  assert.ok(validateExtraction(data, transcript).some((error) => /duplicate id/.test(error)));
+});
+
+test("rejects relationship endpoints that do not identify an entity", () => {
+  const data = structuredClone(fixture);
+  data.relationships[0].to = "missing-event";
+  assert.ok(validateExtraction(data, transcript).some((error) => /\.to must reference/.test(error)));
+});
+
+test("rejects evidence excerpts that are not verbatim transcript text", () => {
+  const data = structuredClone(fixture);
+  data.case.evidence[0].excerpt = "This sentence is not in the transcript.";
+  assert.ok(validateExtraction(data, transcript).some((error) => /not an exact passage/.test(error)));
+});
+
+test("rejects an end timestamp earlier than its start timestamp", () => {
+  const data = structuredClone(fixture);
+  data.case.evidence[0].startSeconds = 12;
+  data.case.evidence[0].endSeconds = 11;
+  assert.ok(validateExtraction(data, transcript).some((error) => /endSeconds must be at or after startSeconds/.test(error)));
+});

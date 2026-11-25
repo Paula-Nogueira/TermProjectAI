@@ -1,0 +1,7 @@
+{
+  "name": "transcript-pegboard",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

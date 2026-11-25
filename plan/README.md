@@ -31,7 +31,7 @@ Session 2 is complete on its own: it ends with JSON visible in the page and does
 
 ## How to invoke a session
 
-Start a new Codex task or conversation in the project and paste the **Invocation prompt** from the relevant session file. Each prompt asks Codex to read its brief and prerequisites. Work in order, review the result against that session's acceptance criteria, and update the root README when a session changes actual setup instructions.
+Start a new Codex task or conversation in the project and paste the **Invocation prompt** from the relevant session file. Each prompt asks Codex to read its brief and prerequisites. Work in order, review the result against that session's acceptance criteria, and update the root README when a session changes actual setup instructions. Also follow the supplemental [testing requirements for Sessions 0–3](testing-requirements.md); report automated and manual check results in the session summary.
 
 Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scope-and-data-contract.md`, then complete that user story in this repository. Follow its acceptance criteria.”
 
@@ -46,4 +46,6 @@ Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scop
 
 - Session 1 draft: a simplified source-linked contract is documented in the repository-root [`DATA-CONTRACT.md`](../DATA-CONTRACT.md), with a fictional fixture in [`fixtures/sample-extraction.json`](../fixtures/sample-extraction.json). The original session plan remains unchanged.
 - Session 2: implemented the browser transcript form and validated JSON output. Development uses a locally running Ollama service called directly from the page, so it needs no Node backend or cloud API key; see the root README for startup steps. The provider adapter interface should remain compatible with external AI APIs, which must be called through a server endpoint that keeps credentials out of browser code. That endpoint and an external-provider adapter remain future work. This session does not include the pegboard.
+- Session 3: added `board.html` and `board.js` for a fixed, read-only pegboard using the fictional sample extraction. Relationship connectors and labels are drawn in SVG. Open `board.html` directly or follow the link from `Index.html`; the board works without Ollama.
 - Architecture decision: use local Ollama during development while keeping the provider interface extensible to external AI APIs. Never place external API credentials in browser code.
+- Test setup: added dependency-free Node.js tests for the extraction validator and fixture. Run them from the project folder with `node --test`; on Windows PowerShell, `npm.cmd test` is also available. See the root README and [testing requirements](testing-requirements.md).
