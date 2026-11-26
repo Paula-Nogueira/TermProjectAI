@@ -8,6 +8,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getLoginRedirect, getPostLoginDestination, isLoginPath } from "./auth-routing.mjs";
 
 async function initializeFirebaseAuth() {
   const response = await fetch("firebase-config.json");
@@ -42,48 +43,56 @@ window.FirebaseAuth = {
   },
 };
 
-form.addEventListener("submit", async (event) => {
+form?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const action = event.submitter?.value;
   try {
     const auth = await authReady;
     if (action === "signup") await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
     else await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+    navigateAfterSignIn();
   } catch (error) {
-    authStatus.textContent = friendlyAuthError(error);
+    if (authStatus) authStatus.textContent = friendlyAuthError(error);
   }
 });
 
-resetButton.addEventListener("click", async () => {
+resetButton?.addEventListener("click", async () => {
   if (!emailInput.value.trim()) {
-    authStatus.textContent = "Enter your email address first, then choose Reset password.";
+    if (authStatus) authStatus.textContent = "Enter your email address first, then choose Reset password.";
     emailInput.focus();
     return;
   }
   try {
     const auth = await authReady;
     await sendPasswordResetEmail(auth, emailInput.value.trim());
-    authStatus.textContent = "If an account uses that email, Firebase will send a password reset link.";
+    if (authStatus) authStatus.textContent = "If an account uses that email, Firebase will send a password reset link.";
   } catch (error) {
-    authStatus.textContent = friendlyAuthError(error);
+    if (authStatus) authStatus.textContent = friendlyAuthError(error);
   }
 });
 
-signoutButton.addEventListener("click", async () => {
+signoutButton?.addEventListener("click", async () => {
   try { await signOut(await authReady); }
-  catch (error) { authStatus.textContent = friendlyAuthError(error); }
+  catch (error) { if (authStatus) authStatus.textContent = friendlyAuthError(error); }
 });
 
 authReady.then((auth) => onAuthStateChanged(auth, (user) => {
   window.firebaseCurrentUser = user;
   const signedIn = Boolean(user);
-  authStatus.textContent = signedIn ? `Signed in as ${user.email}.` : "Sign in to submit a transcript.";
-  signoutButton.hidden = !signedIn;
-  form.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
+  if (authStatus) authStatus.textContent = signedIn ? `Signed in as ${user.email}.` : "Sign in to continue.";
+  if (signoutButton) signoutButton.hidden = !signedIn;
+  form?.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
   document.dispatchEvent(new CustomEvent("firebase-auth-state", { detail: { user } }));
+  if (isLoginPath(location.pathname) && signedIn) navigateAfterSignIn();
+  const loginRedirect = getLoginRedirect(location.pathname, user);
+  if (loginRedirect) location.replace(loginRedirect);
 })).catch((error) => {
-  authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;
+  if (authStatus) authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;
 });
+
+function navigateAfterSignIn() {
+  location.replace(getPostLoginDestination(location.search));
+}
 
 function friendlyAuthError(error) {
   const messages = {

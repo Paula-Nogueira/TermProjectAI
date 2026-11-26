@@ -4,6 +4,7 @@ import "./providers.js";
 import "./validation.js";
 import "./board-data.js";
 import "./board.js";
+import { getLoginRedirect } from "./auth-routing.mjs";
 
 try {
   await import("./firebase-auth.js");
@@ -11,17 +12,31 @@ try {
   window.FirebaseAuth = { error };
 }
 
+let allowAppStartup = true;
 try {
-  await import("./firebase-ai-provider.js");
+  const user = await window.FirebaseAuth?.getCurrentUser();
+  const loginRedirect = getLoginRedirect(location.pathname, user);
+  if (loginRedirect) {
+    location.replace(loginRedirect);
+    allowAppStartup = false;
+  }
 } catch (error) {
-  // A Firebase SDK/configuration problem should not prevent Ollama from working.
-  window.ExtractionProviders.gemini = {
-    id: "gemini",
-    label: "Gemini (Firebase AI Logic)",
-    connectionHelp: "Could not initialize Firebase AI Logic. Check the browser console and Firebase setup.",
-    async listModels() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
-    async generate() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
-  };
+  // Let the app render its existing auth status if Firebase is unavailable.
 }
 
-await import("./app.js");
+if (allowAppStartup) {
+  try {
+    await import("./firebase-ai-provider.js");
+  } catch (error) {
+    // A Firebase SDK/configuration problem should not prevent Ollama from working.
+    window.ExtractionProviders.gemini = {
+      id: "gemini",
+      label: "Gemini (Firebase AI Logic)",
+      connectionHelp: "Could not initialize Firebase AI Logic. Check the browser console and Firebase setup.",
+      async listModels() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
+      async generate() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
+    };
+  }
+
+  await import("./app.js");
+}

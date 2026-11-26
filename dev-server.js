@@ -7,6 +7,7 @@ const port = Number(process.env.TERM_PEGBOARD_PORT || 4173);
 const publicFiles = new Map([
   ["/", ["Index.html", "text/html; charset=utf-8"]],
   ["/Index.html", ["Index.html", "text/html; charset=utf-8"]],
+  ["/login.html", ["login.html", "text/html; charset=utf-8"]],
   ["/board.html", ["board.html", "text/html; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],

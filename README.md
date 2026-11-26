@@ -66,4 +66,5 @@ This browser-only setup depends on Ollama being installed and running for transc
 
 ## Project workflow rule
 
+- Whenever tests are created or modified, run the relevant tests before completing the task. Run the full suite when a change affects the suite broadly, and report the command and result. If tests cannot run, explain the blocker.
 - Keep the original files in `plan/` unchanged. Record session progress and decisions in `plan/README.md`; put additional explanations, contracts, or implementation notes in separate files outside the original session plans.
