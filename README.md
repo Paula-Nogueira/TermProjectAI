@@ -14,12 +14,20 @@ Firebase Authentication is required in the first version. Audio transcription, s
 
 ## Local development
 
-During development, this version uses [Ollama](https://ollama.com/download), which runs a model on your computer. The provider adapter interface is designed to support external AI APIs too. Remote providers must be called through a server endpoint that keeps API credentials out of browser code; that endpoint is not implemented yet.
+The app supports local [Ollama](https://ollama.com/download) and Gemini through Firebase AI Logic. Firebase AI Logic lets the web app call Gemini without a separate Node API server or a Gemini key in browser code; Firebase App Check protects those calls. The provider adapter interface keeps both providers in the same model and extraction flow.
 
-1. Install and start Ollama.
-2. In PowerShell, download a model, for example: `ollama pull llama3.2`.
-3. If opening `Index.html` directly causes a browser connection error, allow file pages in Ollama: quit Ollama from the taskbar, add the Windows user environment variable `OLLAMA_ORIGINS` with value `*`, then start Ollama again. Ollama documents this setting for allowing additional browser origins; a file opened from disk has the opaque `null` origin, which cannot be allowlisted by name. Remove this setting after local experimentation if you do not need it.
-4. Open `Index.html` in your browser, choose the downloaded model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page. Use **Refresh models** after downloading a model if the page was already open.
+For Ollama, install and start it, then download a model in PowerShell, for example: `ollama pull llama3.2`. If the browser cannot connect from `http://localhost:4173`, configure Ollama's `OLLAMA_ORIGINS` setting to allow the page origin.
+
+To run the app, start its local web server with `npm.cmd run dev` and open `http://localhost:4173`. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page.
+
+### Gemini through Firebase AI Logic
+
+1. In Firebase Console, enable **AI Logic** for the project and configure App Check for its registered web app.
+2. Keep `firebase-config.json` alongside the app. It contains Firebase web app configuration, not a Gemini API key. For production hosting, set `recaptchaSiteKey` to the reCAPTCHA Enterprise site key registered for the app.
+3. For localhost development, start the app with `npm.cmd run dev`. Firebase App Check debug mode prints a debug token in the browser console. Register it under **Firebase Console → Security → App Check → Apps → Manage debug tokens**, then refresh the page. Keep debug tokens private and out of source control.
+4. Select **Gemini (Firebase AI Logic)** and a supported model from the menus, paste a transcript, and submit. Gemini output goes through the same transcript validation as Ollama before it is displayed.
+
+The current Gemini model choices are listed in `firebase-ai-provider.js`; check Firebase's [supported models](https://firebase.google.com/docs/ai-logic/models) before changing them. App Check is required to protect direct client-side AI calls. For production, use a registered reCAPTCHA Enterprise provider; do not ship the local debug setup.
 
 To view the fictional fixture as a pegboard without starting Ollama, open `board.html` in your browser, or follow **Open the fictional sample pegboard** from `Index.html`. Both boards are fixed and read-only; scroll horizontally on narrow screens to inspect all three columns.
 
@@ -33,7 +41,7 @@ node --test
 
 This runs the extraction contract tests and board data preparation tests, including duplicate IDs, relationship endpoints, verbatim evidence excerpts, timestamp order, and empty/partial board data. Add focused automated tests for new browser-independent logic in future sessions and run this suite before marking a session complete. The equivalent package script is `npm.cmd test`; PowerShell may block `npm test` when its script execution policy prevents running the `npm.ps1` wrapper.
 
-The page calls Ollama at `http://localhost:11434` directly. It checks the returned JSON in the browser, including unique IDs, valid relationship endpoints, and verbatim transcript excerpts. With Ollama, transcript text stays on your computer, subject to Ollama and your selected local model. No API secret is used.
+The page calls Ollama at `http://localhost:11434` directly or calls Gemini through Firebase AI Logic. It checks returned JSON in the browser, including unique IDs, valid relationship endpoints, and verbatim transcript excerpts. With Ollama, transcript text stays on your computer, subject to Ollama and your selected local model. With Gemini, transcript text is sent to Google's Gemini service through Firebase AI Logic.
 
 ### Adding another model provider
 
