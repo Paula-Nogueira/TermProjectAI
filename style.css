@@ -18,6 +18,7 @@ h2 { margin: 0 0 18px; color: #172640; font-size: 1.15rem; }
 label { display: block; margin-bottom: 8px; font-size: .92rem; font-weight: 650; }
 textarea { display: block; width: 100%; min-height: 220px; resize: vertical; padding: 13px 14px; border: 1px solid #c8d1de; border-radius: 8px; color: #18253a; background: #fbfcfe; font: inherit; line-height: 1.55; }
 select { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #c8d1de; border-radius: 8px; color: #18253a; background: #fbfcfe; font: inherit; }
+input { display: block; width: 100%; min-height: 42px; margin-bottom: 14px; padding: 0 12px; border: 1px solid #c8d1de; border-radius: 8px; color: #18253a; background: #fbfcfe; font: inherit; }
 textarea:focus, button:focus-visible, pre:focus-visible { outline: 3px solid #a9c6ff; outline-offset: 2px; }
 .model-row { display: flex; align-items: center; gap: 10px; }
 .model-row select { flex: 1; min-width: 0; }
@@ -34,6 +35,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .result-heading h2 { margin-bottom: 5px; }
 .secondary-button { min-height: 36px; padding: 0 13px; color: #24436f; border: 1px solid #c8d4e4; background: #fff; font-size: .86rem; }
 .secondary-button:hover:not(:disabled) { background: #f3f7fc; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 pre { max-height: 620px; overflow: auto; margin: 0; padding: 18px; border-radius: 8px; color: #dce8f8; background: #17243a; font: .86rem/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .board-link { display: inline-flex; margin-top: 4px; color: #2457a7; font-weight: 700; text-underline-offset: 3px; }
 .board-page { width: min(1160px, calc(100% - 32px)); }

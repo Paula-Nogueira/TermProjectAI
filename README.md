@@ -20,6 +20,14 @@ For Ollama, install and start it, then download a model in PowerShell, for examp
 
 To run the app, start its local web server with `npm.cmd run dev` and open `http://localhost:4173`. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page.
 
+### Firebase Authentication
+
+The account panel uses the Firebase web app settings in `firebase-config.json`. In Firebase Console, enable **Authentication → Sign-in method → Email/Password** for the project. The app supports account creation, sign-in, password reset, and sign-out. The browser checks that a user is signed in before starting a transcript submission.
+
+To use the Firebase Authentication emulator on localhost, start it on port 9099 and open `http://localhost:4173/?authEmulator=1`. Without that query parameter, local sign-in uses the configured Firebase project.
+
+Plan 05 also requires an extraction API that verifies Firebase ID tokens with Firebase Admin. That protected server endpoint is not implemented yet: current AI adapters call Ollama or Firebase AI Logic from the browser, so the sign-in check in the page is not server-side access control. Do not treat this browser-only gate as production authorization.
+
 ### Gemini through Firebase AI Logic
 
 1. In Firebase Console, enable **AI Logic** for the project and configure App Check for its registered web app.

@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 import { getAI, GoogleAIBackend, getGenerativeModel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
 
@@ -22,7 +22,7 @@ async function initializeFirebaseAI() {
   // Firebase Console > App Check > Apps > Manage debug tokens.
   if (isLocalDevelopment) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 
-  const app = initializeApp(firebaseConfig);
+  const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
   initializeAppCheck(app, {
     // On localhost the debug token overrides this provider. Production uses
     // the reCAPTCHA Enterprise site key registered for the Firebase web app.

@@ -20,6 +20,23 @@
       <p><a class="board-link" href="board.html">Open the fictional sample pegboard</a></p>
     </header>
 
+    <section class="panel" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Account</h2>
+      <p id="auth-status" class="status" role="status" aria-live="polite">Checking sign-in status…</p>
+      <form id="auth-form">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" required>
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
+        <div class="auth-actions">
+          <button type="submit" name="action" value="signin">Sign in</button>
+          <button type="submit" name="action" value="signup">Create account</button>
+          <button id="reset-password" class="secondary-button" type="button">Reset password</button>
+          <button id="signout" class="secondary-button" type="button" hidden>Sign out</button>
+        </div>
+      </form>
+    </section>
+
     <section class="panel" aria-labelledby="transcript-heading">
       <h2 id="transcript-heading">Transcript</h2>
       <form id="transcript-form">

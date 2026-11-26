@@ -6,6 +6,12 @@ import "./board-data.js";
 import "./board.js";
 
 try {
+  await import("./firebase-auth.js");
+} catch (error) {
+  window.FirebaseAuth = { error };
+}
+
+try {
   await import("./firebase-ai-provider.js");
 } catch (error) {
   // A Firebase SDK/configuration problem should not prevent Ollama from working.

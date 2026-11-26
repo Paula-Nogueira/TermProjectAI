@@ -16,6 +16,7 @@ const publicFiles = new Map([
   ["/providers.js", ["providers.js", "text/javascript; charset=utf-8"]],
   ["/validation.js", ["validation.js", "text/javascript; charset=utf-8"]],
   ["/firebase-ai-provider.js", ["firebase-ai-provider.js", "text/javascript; charset=utf-8"]],
+  ["/firebase-auth.js", ["firebase-auth.js", "text/javascript; charset=utf-8"]],
   ["/firebase-config.json", ["firebase-config.json", "application/json; charset=utf-8"]],
 ]);
 

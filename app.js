@@ -72,6 +72,18 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  try {
+    const user = await window.FirebaseAuth?.getCurrentUser();
+    if (!user) {
+      status.textContent = "Sign in before submitting a transcript.";
+      document.querySelector("#auth-email").focus();
+      return;
+    }
+  } catch (error) {
+    status.textContent = `Authentication is unavailable. ${error.message || "Check Firebase setup and try again."}`;
+    return;
+  }
+
   const activeProvider = provider;
   submitButton.disabled = true;
   refreshButton.disabled = true;
