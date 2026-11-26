@@ -35,7 +35,7 @@ Plan 05 also requires an extraction API that verifies Firebase ID tokens with Fi
 ### Gemini through Firebase AI Logic
 
 1. In Firebase Console, enable **AI Logic** for the project and configure App Check for its registered web app.
-2. Keep `public/firebase-config.json` alongside the app. It contains Firebase web app configuration, not a Gemini API key. For production hosting, set `recaptchaSiteKey` to the reCAPTCHA Enterprise site key registered for the app.
+2. Keep `public/firebase-config.json` alongside the app. It contains Firebase web app configuration, including the public reCAPTCHA Enterprise site key registered for App Check; it does not contain a Gemini API key. Add the deployed Hosting domain to that key's allowed domains.
 3. For localhost development, start the app with `npm.cmd run dev`. Firebase App Check debug mode prints a debug token in the browser console. Register it under **Firebase Console → Security → App Check → Apps → Manage debug tokens**, then refresh the page. Keep debug tokens private and out of source control.
 4. Select **Gemini (Firebase AI Logic)** and a supported model from the menus, paste a transcript, and submit. Gemini output goes through the same transcript validation as Ollama before it is displayed.
 
