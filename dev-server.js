@@ -2,11 +2,12 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const root = __dirname;
+const root = path.join(__dirname, "public");
 const port = Number(process.env.TERM_PEGBOARD_PORT || 4173);
 const publicFiles = new Map([
-  ["/", ["Index.html", "text/html; charset=utf-8"]],
-  ["/Index.html", ["Index.html", "text/html; charset=utf-8"]],
+  ["/", ["index.html", "text/html; charset=utf-8"]],
+  ["/index.html", ["index.html", "text/html; charset=utf-8"]],
+  ["/app.html", ["app.html", "text/html; charset=utf-8"]],
   ["/login.html", ["login.html", "text/html; charset=utf-8"]],
   ["/board.html", ["board.html", "text/html; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
@@ -18,6 +19,7 @@ const publicFiles = new Map([
   ["/validation.js", ["validation.js", "text/javascript; charset=utf-8"]],
   ["/firebase-ai-provider.js", ["firebase-ai-provider.js", "text/javascript; charset=utf-8"]],
   ["/firebase-auth.js", ["firebase-auth.js", "text/javascript; charset=utf-8"]],
+  ["/auth-routing.mjs", ["auth-routing.mjs", "text/javascript; charset=utf-8"]],
   ["/firebase-config.json", ["firebase-config.json", "application/json; charset=utf-8"]],
 ]);
 

@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
-const { validateExtraction } = require("../validation.js");
+const { validateExtraction } = require("../public/validation.js");
 
 const fixture = JSON.parse(readFileSync("fixtures/sample-extraction.json", "utf8"));
 const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) => item.evidence), ...fixture.events.flatMap((item) => item.evidence), ...fixture.relationships.flatMap((item) => item.evidence)]

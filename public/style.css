@@ -29,6 +29,8 @@ textarea:focus, button:focus-visible, pre:focus-visible { outline: 3px solid #a9
 button { flex: 0 0 auto; min-height: 42px; padding: 0 18px; border: 0; border-radius: 7px; color: #fff; background: #2457a7; font: inherit; font-size: .92rem; font-weight: 650; cursor: pointer; }
 button:hover:not(:disabled) { background: #194789; }
 button:disabled { opacity: .55; cursor: not-allowed; }
+.button-link { display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: 7px; color: #fff; background: #2457a7; font-weight: 650; text-decoration: none; }
+.button-link:hover { background: #194789; }
 .status { min-height: 1.4em; margin: 16px 0 0; color: #42546d; font-size: .9rem; }
 .result-panel { padding-bottom: 18px; }
 .result-heading { align-items: flex-start; margin-bottom: 16px; }

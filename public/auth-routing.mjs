@@ -1,8 +1,8 @@
-const APP_DESTINATION = "Index.html";
+const APP_DESTINATION = "app.html";
 
 export function isProtectedPath(pathname) {
   const path = pathname.toLowerCase();
-  return path === "/" || path.endsWith("/index.html");
+  return path.endsWith("/app.html");
 }
 
 export function getLoginRedirect(pathname, user) {
