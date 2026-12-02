@@ -93,7 +93,7 @@ form.addEventListener("submit", async (event) => {
   showResult("Working…");
 
   try {
-    const rawResponse = await activeProvider.generate({ model: modelSelect.value, prompt: extractionPrompt(transcript) });
+    const rawResponse = await activeProvider.generate({ model: modelSelect.value, transcript, prompt: extractionPrompt(transcript) });
     let extraction;
     try { extraction = JSON.parse(rawResponse); }
     catch { throw new Error("The model did not return valid JSON. Try again or choose another model."); }

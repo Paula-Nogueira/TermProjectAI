@@ -40,3 +40,10 @@ test("the public landing page links to the app and sample board", () => {
   assert.match(home, /href="board\.html"/);
   assert.doesNotMatch(home, /bootstrap\.js/);
 });
+
+test("cloud model adapters use authenticated callable functions instead of direct provider APIs", () => {
+  const provider = readFileSync("public/firebase-ai-provider.js", "utf8");
+  assert.match(provider, /httpsCallable\(functions, "extractGeminiTranscript"/);
+  assert.match(provider, /httpsCallable\(functions, "extractHuggingFaceTranscript"/);
+  assert.doesNotMatch(provider, /generativelanguage\.googleapis\.com|router\.huggingface\.co/);
+});

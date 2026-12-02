@@ -1,19 +1,19 @@
 # Firebase Auth Emulator Smoke Test
 
-**Run date:** 2026-11-26  
-**Result:** Passed
+**Previous emulator run:** 2026-11-26  
+**Previous result:** Passed
 
 ## Setup
 
-The root `firebase.json` configures Hosting on port `5000`, Authentication on port `9099`, and the Emulator UI on port `4000`.
+The root `firebase.json` configures Hosting on port `5000`, Authentication on port `9099`, Functions on port `5001`, and the Emulator UI on port `4000`.
 
-The Hosting and Auth emulators were started for the suite with:
+The Hosting, Auth, and Functions emulators were started for the suite with:
 
 ```powershell
-npx.cmd firebase-tools@latest emulators:exec --only hosting,auth "node --test"
+npx.cmd firebase-tools@latest emulators:exec --only hosting,auth,functions "node --test"
 ```
 
-Firebase CLI 15.37.0 reported Hosting ready at `127.0.0.1:5000`, Authentication ready at `127.0.0.1:9099`, and the Emulator UI available at `127.0.0.1:4000`. All 14 automated tests passed. To leave the emulators running for manual checks, use `npx.cmd firebase-tools@latest emulators:start --only hosting,auth`.
+Firebase CLI 15.37.0 reported Hosting, Authentication, Functions, and the Emulator UI at their configured localhost ports. The previous run passed all 14 tests. On 2026-12-02, the updated command loaded all three Functions endpoints and passed all 28 tests. To leave the emulators running for manual checks, use `npx.cmd firebase-tools@latest emulators:start --only hosting,auth,functions`.
 
 ## HTTP checks
 
@@ -25,4 +25,4 @@ Firebase CLI 15.37.0 reported Hosting ready at `127.0.0.1:5000`, Authentication 
 
 ## Scope
 
-The earlier HTTP checks confirmed Auth and Emulator UI responses; the current combined run confirmed that Hosting and Auth start and that all 14 automated tests pass. Account creation and sign-in still need a manual browser check at `http://127.0.0.1:5000/app.html?authEmulator=1` while Hosting and Auth emulators are running. The local dev server alternative is `http://localhost:4173/app.html?authEmulator=1`.
+The combined run confirmed that Hosting, Auth, and Functions start and that all 28 automated tests pass. A direct unsigned request to the emulated Gemini extraction callable returned HTTP 401 `UNAUTHENTICATED`. Account creation and signed-in provider calls still need a manual browser check at `http://127.0.0.1:5000/app.html?authEmulator=1&functionsEmulator=1`. Provider calls also need local values in `functions/.secret.local`.

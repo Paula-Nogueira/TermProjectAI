@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !.env.*.example
+functions/.secret.local
 
 # Dependencies and package-manager logs
 node_modules/
