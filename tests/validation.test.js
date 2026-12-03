@@ -2,7 +2,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { validateExtraction } = require("../public/validation.js");
-const { validateExtraction: validateExtractionOnServer } = require("../functions/src/validation.js");
 
 const fixture = JSON.parse(readFileSync("fixtures/sample-extraction.json", "utf8"));
 const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) => item.evidence), ...fixture.events.flatMap((item) => item.evidence), ...fixture.relationships.flatMap((item) => item.evidence)]
@@ -10,19 +9,6 @@ const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) =
 
 test("accepts the fictional fixture when its excerpts occur in the transcript", () => {
   assert.deepEqual(validateExtraction(fixture, transcript), []);
-});
-
-test("server-side validation matches browser validation for valid and malformed data", () => {
-  assert.deepEqual(validateExtractionOnServer(fixture, transcript), validateExtraction(fixture, transcript));
-  for (const change of [
-    (data) => { data.people[0].id = data.case.id; },
-    (data) => { data.relationships[0].to = "missing-event"; },
-    (data) => { data.case.evidence[0].excerpt = "Unsupported text."; },
-  ]) {
-    const data = structuredClone(fixture);
-    change(data);
-    assert.deepEqual(validateExtractionOnServer(data, transcript), validateExtraction(data, transcript));
-  }
 });
 
 test("rejects a response that is not an object", () => {
@@ -65,7 +51,6 @@ test("accepts excerpts that differ only in quotes, dashes, spacing, or capitalis
     const data = structuredClone(fixture);
     data.case.evidence[0].excerpt = excerpt;
     assert.deepEqual(validateExtraction(data, `${transcript}\n${source}`), [], excerpt);
-    assert.deepEqual(validateExtractionOnServer(data, `${transcript}\n${source}`), [], excerpt);
   }
 });
 

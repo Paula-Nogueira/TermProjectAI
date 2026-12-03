@@ -24,7 +24,7 @@ Everything runs on Firebase's no-cost **Spark** plan; there is no server to depl
 | Gemini via Firebase AI Logic | The page calls `gemini-3.5-flash-lite` through Firebase, which keeps the Gemini API key. App Check (reCAPTCHA Enterprise) limits access to this site. |
 | Ollama (optional) | A model running on the user's own computer. No internet, quotas, or keys; a good backup for demos. |
 
-The `functions/` folder (server-side Gemini and Hugging Face endpoints) is **not deployed**, because Cloud Functions need the paid Blaze plan. See [`functions/README.md`](functions/README.md) for how to bring it back.
+There are no Cloud Functions: they need the paid Blaze plan. An earlier server-side version with Gemini and Hugging Face endpoints is in the git history (folder `functions/`, in the commit before `removing functions folder`) if the project ever moves to Blaze.
 
 ## One-time Firebase setup
 
@@ -72,7 +72,7 @@ The project uses Node.js's built-in test runner; no packages are needed. From th
 node --test
 ```
 
-The equivalent package command is `npm.cmd test`. The suite covers auth routing and the landing page, Gemini error messages, the Ollama request, board data, extraction validation (including lenient excerpt matching), and the parked server-side handlers. Last verified on 2026-12-03: all tests passed with `node --test`.
+The equivalent package command is `npm.cmd test`. The suite covers auth routing and the landing page, Gemini error messages, the Ollama request, board data, extraction validation (including lenient excerpt matching), and the local dev server. Last verified on 2026-12-03: all tests passed with `node --test`.
 
 To run it while the Hosting and Auth emulators are active:
 
