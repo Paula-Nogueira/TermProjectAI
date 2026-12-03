@@ -9,12 +9,12 @@ test("builds a case-focused prompt with the transcript treated as untrusted inpu
   assert.match(prompt, /exclude hosts, interviewers, journalists/);
   assert.match(prompt, /sentences are numbered like \[12\]/);
   assert.match(prompt, /Transcript begins:\n\[0\] An untrusted transcript\.\n:TRANSCRIPT ENDS$/);
-  assert.doesNotMatch(prompt, /podcast's own hosts/);
+  assert.doesNotMatch(prompt, /podcast's own speakers/);
 });
 
-test("names the podcast's own people so the model leaves them out", () => {
-  const prompt = buildExtractionPrompt("HOST: [0] Hi.", ["MARA QUILL", "Petra Lune"]);
-  assert.match(prompt, /These are the podcast's own hosts, guests, or producers: MARA QUILL, Petra Lune\. Never list them as people\./);
+test("names the transcript's speakers so the model leaves them out", () => {
+  const prompt = buildExtractionPrompt("HOST: [0] Hi.", ["MARA QUILL", "MQ"]);
+  assert.match(prompt, /The labels before colons \(MARA QUILL, MQ\) are the podcast's own speakers: never list them as people\./);
 });
 
 test("the page and the textarea use the shared transcript limit", () => {

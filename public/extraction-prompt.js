@@ -14,9 +14,9 @@ The transcript's sentences are numbered like [12]. Answer with one JSON object:
 - "name" is the name the transcript uses for the person (or a short label such as "the victim's father").
 - Descriptions are one short sentence; labels are a few neutral words.`;
 
-export function buildExtractionPrompt(numberedTranscript, podcastNames = []) {
-  const speakerNote = podcastNames.length
-    ? `\n\nThese are the podcast's own hosts, guests, or producers: ${podcastNames.join(", ")}. Never list them as people.`
+export function buildExtractionPrompt(numberedTranscript, speakers = []) {
+  const speakerNote = speakers.length
+    ? `\n\nThe labels before colons (${speakers.join(", ")}) are the podcast's own speakers: never list them as people.`
     : "";
   return `${INSTRUCTIONS}${speakerNote}\n\nTranscript begins:\n${numberedTranscript}\n:TRANSCRIPT ENDS`;
 }

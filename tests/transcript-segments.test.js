@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { segmentTranscript, isSpeakerName, findCreditedNames } from "../public/transcript-segments.js";
+import { segmentTranscript, isSpeakerName } from "../public/transcript-segments.js";
 
 const transcript = readFileSync("tests/fixtures/host-heavy-transcript.txt", "utf8");
 
@@ -27,28 +27,8 @@ test("transcripts without speaker labels still get numbered sentences", () => {
   assert.equal(sentences.length, 2);
 });
 
-test("recognises the podcast's own people by full name, surname, first name, or spelling variant", () => {
+test("matches people to speaker labels by full name or surname", () => {
   const speakers = ["MARA QUILL", "MQ", "OSSIAN VALE", "STEVEN CHUA"];
-  for (const name of ["Mara Quill", "Quill", "Ossian", "Ossian Vale", "Stephen Chua", "MQ"]) assert.equal(isSpeakerName(name, speakers), true, name);
-  for (const name of ["Tobias Wren", "Ilse Wren", "Petra Lune", "the victim's sister", "", "Mara Wren"]) assert.equal(isSpeakerName(name, speakers), false, name);
-});
-
-test("finds hosts and producers named in introductions and credits", () => {
-  assert.deepEqual(findCreditedNames(transcript), ["Mara Quill", "Petra Lune", "Caspar Doyle"]);
-  assert.deepEqual(segmentTranscript(transcript).podcastNames, ["MARA QUILL", "MQ", "OSSIAN VALE", "Mara Quill", "Petra Lune", "Caspar Doyle"]);
-  const credits = [
-    "Host, Ada Brook takes us along to find out who the real Tom Vance was.",
-    "The show is hosted by me, Ada Brook.",
-    "Our producers are Lee Marsh and Kim Abdel-Nour.",
-    "Sound design and video production by Rui Costa, Ivo Pent and Zoe Hart.",
-    "Executive Producers are Sam Reed and Jo Kay.",
-    "Tanya Moss is the Senior Manager of Example Podcasts, and Ari Ness is the Director.",
-    "I'm Ada Brook.",
-  ].join(" ");
-  assert.deepEqual(findCreditedNames(credits), ["Ada Brook", "Lee Marsh", "Kim Abdel-Nour", "Rui Costa", "Ivo Pent", "Zoe Hart", "Sam Reed", "Jo Kay", "Tanya Moss", "Ari Ness"]);
-});
-
-test("does not pick up case people mentioned near a role word", () => {
-  const text = "Host, Ada Brook takes us along to find out who the real Tom Vance was. I'm going to change my name to Mr. Super Dude. The producer of the film, Carl Mott, was questioned.";
-  assert.deepEqual(findCreditedNames(text), ["Ada Brook"]);
+  for (const name of ["Mara Quill", "Quill", "Ossian Vale", "Stephen Chua", "MQ"]) assert.equal(isSpeakerName(name, speakers), true, name);
+  for (const name of ["Tobias Wren", "Ilse Wren", "Mara Wren", "the victim's sister", ""]) assert.equal(isSpeakerName(name, speakers), false, name);
 });

@@ -111,16 +111,16 @@ form.addEventListener("submit", async (event) => {
   showResult("Working…");
 
   try {
-    const { sentences, podcastNames, numberedTranscript } = segmentTranscript(transcript);
+    const { sentences, speakers, numberedTranscript } = segmentTranscript(transcript);
     const { text, usage } = await activeProvider.generate({
       model: modelSelect.value,
-      prompt: buildExtractionPrompt(numberedTranscript, podcastNames),
+      prompt: buildExtractionPrompt(numberedTranscript, speakers),
       schema: EXTRACTION_SCHEMA,
     });
     let compact;
     try { compact = JSON.parse(text); }
     catch { throw new Error("The model did not return valid JSON. Try again or choose another model."); }
-    const { extraction, removed, errors: formatErrors } = expandExtraction(compact, { sentences, podcastNames });
+    const { extraction, removed, errors: formatErrors } = expandExtraction(compact, { sentences, speakers });
     const validationErrors = extraction ? validateExtraction(extraction, transcript) : formatErrors;
     if (validationErrors.length) {
       throw new Error(`The model response did not pass validation: ${validationErrors.slice(0, 3).join("; ")}. Try again or choose another model.`);

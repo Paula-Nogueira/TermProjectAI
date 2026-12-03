@@ -17,7 +17,6 @@ const answer = () => ({
     { id: "p1", name: "Tobias Wren", description: "Ferry mechanic who owned the boat.", evidence: [n("So the boat")] },
     { id: "p2", name: "Ilse Wren", description: "His sister, who reported him missing.", evidence: [n("His sister")] },
     { id: "p3", name: "Ossian Vale", description: "Guest who lived in the town.", evidence: [n("I did, for five")] },
-    { id: "p4", name: "Petra Lune", description: "Producer of the show.", evidence: [n("Thanks, Ossian")] },
   ],
   events: [
     { id: "e1", description: "An empty rowboat was found drifting in autumn 2019.", evidence: [n("In the autumn")] },
@@ -42,14 +41,13 @@ test("expands sentence numbers into exact transcript evidence that passes valida
   ]);
 });
 
-test("removes the podcast's own people and their connections, and says so", () => {
+test("removes the podcast's speakers and their connections, and says so", () => {
   const { extraction, removed } = expandExtraction(answer(), segments);
   assert.deepEqual(extraction.people.map((p) => p.description), ["Ferry mechanic who owned the boat.", "His sister, who reported him missing."]);
-  assert.deepEqual(removed, { speakers: ["Ossian Vale", "Petra Lune"], unsupported: 0 });
+  assert.deepEqual(removed, { speakers: ["Ossian Vale"], unsupported: 0 });
   assert.deepEqual(extraction.relationships.map((r) => r.label), ["reported missing", "owned the boat in"]);
-  assert.equal(describeRemoved(removed), "Left out 2 podcast hosts or producers (Ossian Vale, Petra Lune).");
-  assert.equal(describeRemoved({ speakers: ["A"], unsupported: 0 }), "Left out a podcast host or producer (A).");
-  assert.equal(describeRemoved({ speakers: ["A", "B"], unsupported: 2 }), "Left out 2 podcast hosts or producers (A, B) and removed 2 items without valid transcript evidence.");
+  assert.equal(describeRemoved(removed), "Left out a podcast speaker (Ossian Vale).");
+  assert.equal(describeRemoved({ speakers: ["A", "B"], unsupported: 2 }), "Left out 2 podcast speakers (A, B) and removed 2 items without valid transcript evidence.");
   assert.equal(describeRemoved({ speakers: [], unsupported: 0 }), "");
 });
 

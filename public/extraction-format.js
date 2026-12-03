@@ -45,14 +45,13 @@ const isRecord = (value) => value !== null && typeof value === "object" && !Arra
 const hasText = (value) => typeof value === "string" && value.trim() !== "";
 
 // Expands the model's compact answer into the data contract.
-// `sentences` and `podcastNames` (speakers and credited hosts/producers)
-// come from segmentTranscript().
+// `sentences` and `speakers` come from segmentTranscript().
 // Returns { extraction, removed, errors }:
 // - errors: the answer is unusable (wrong shape, or no supported case);
-// - removed.speakers: the podcast's own people the model listed as people;
+// - removed.speakers: podcast speakers the model listed as people;
 // - removed.unsupported: items dropped because their evidence or endpoints
 //   were invalid.
-export function expandExtraction(compact, { sentences, podcastNames = [] }) {
+export function expandExtraction(compact, { sentences, speakers = [] }) {
   const removed = { speakers: [], unsupported: 0 };
   if (!isRecord(compact)) return { extraction: null, removed, errors: ["response must be a JSON object"] };
   const errors = [];
@@ -99,7 +98,7 @@ export function expandExtraction(compact, { sentences, podcastNames = [] }) {
     }
     return kept;
   };
-  const people = keep(compact.people, "person", (item) => isSpeakerName(item.name, podcastNames));
+  const people = keep(compact.people, "person", (item) => isSpeakerName(item.name, speakers));
   const events = keep(compact.events, "event");
 
   const relationships = [];
@@ -121,7 +120,7 @@ export function expandExtraction(compact, { sentences, podcastNames = [] }) {
 // One sentence for the status line about what was left out, or "".
 export function describeRemoved({ speakers, unsupported }) {
   const parts = [];
-  if (speakers.length) parts.push(`left out ${speakers.length === 1 ? "a podcast host or producer" : `${speakers.length} podcast hosts or producers`} (${speakers.join(", ")})`);
+  if (speakers.length) parts.push(`left out ${speakers.length === 1 ? "a podcast speaker" : `${speakers.length} podcast speakers`} (${speakers.join(", ")})`);
   if (unsupported) parts.push(`removed ${unsupported} item${unsupported === 1 ? "" : "s"} without valid transcript evidence`);
   if (!parts.length) return "";
   const text = parts.join(" and ");
