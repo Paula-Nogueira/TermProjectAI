@@ -93,11 +93,18 @@ function drawConnections(relationships) {
     const endX = (goesRight ? to.left : to.right) - bounds.left;
     const endY = to.top + to.height / 2 - bounds.top;
     const bend = Math.max(48, Math.abs(endX - startX) * 0.38) * (goesRight ? 1 : -1);
+    const pathData = `M ${startX} ${startY} C ${startX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`;
+    const isUncertain = relationship.uncertain === true;
+    const ropeShadow = makeSvg("path", { d: pathData, class: "connection-rope-shadow" });
     const path = makeSvg("path", {
-      d: `M ${startX} ${startY} C ${startX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`,
-      class: `connection-line${relationship.uncertain === true ? " uncertain-line" : ""}`
+      d: pathData,
+      class: `connection-line${isUncertain ? " uncertain-line" : ""}`
     });
-    lineLayer.append(path);
+    const ropeTwist = makeSvg("path", {
+      d: pathData,
+      class: `connection-rope-twist${isUncertain ? " uncertain-rope-twist" : ""}`
+    });
+    lineLayer.append(ropeShadow, path, ropeTwist);
 
     const label = typeof relationship.label === "string" && relationship.label.trim()
       ? relationship.label : "related to";

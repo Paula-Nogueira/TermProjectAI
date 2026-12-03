@@ -115,8 +115,11 @@ pre { max-height: 620px; overflow: auto; margin: 0; padding: 18px; border: 1px s
 }
 .board-nodes { position: absolute; inset: 0; z-index: 1; }
 .connections { position: absolute; inset: 0; z-index: 2; overflow: visible; pointer-events: none; }
-.connection-line { fill: none; stroke: #a52c22; stroke-width: 2.6; opacity: .88; }
+.connection-rope-shadow { fill: none; stroke: #581c18; stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.connection-line { fill: none; stroke: #b53329; stroke-width: 3.3; stroke-linecap: round; opacity: .98; filter: drop-shadow(0 1px 1px rgb(25 8 5 / 55%)); }
 .uncertain-line { stroke: #d47b43; stroke-dasharray: 7 6; }
+.connection-rope-twist { fill: none; stroke: #f39a78; stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 1.5 5.5; opacity: .95; }
+.uncertain-rope-twist { stroke: #ffe0a3; }
 .connection-label-bg { fill: #f1e6ce; stroke: #aa8d60; stroke-width: 1; }
 .connection-label { fill: #38291d; font: 600 12px/1.2 "Courier New", Courier, monospace; }
 .board-card {
@@ -153,12 +156,6 @@ pre { max-height: 620px; overflow: auto; margin: 0; padding: 18px; border: 1px s
 .card-type { margin: 0 0 8px; color: #79512d; font-size: .69rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 .card-description { margin: 0; color: #29251f; font-family: var(--file-font); font-size: .82rem; line-height: 1.55; }
 .uncertainty-flag { display: inline-block; margin-top: 10px; padding: 3px 7px; border: 1px dashed #a44a31; border-radius: 2px; color: #7a2b21; background: #f1dcc2; font-size: .72rem; font-weight: 700; }
-.board-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 15px; color: #b2aa9e; font-size: .82rem; }
-.board-legend > span { display: inline-flex; align-items: center; gap: 7px; }
-.legend-dot { width: 10px; height: 10px; border-radius: 50%; background: #827969; }
-.case-dot { background: #c4934e; }
-.person-dot { background: #77918b; }
-.event-dot { background: #8191a3; }
 .board-footnote { margin: 12px 4px 0; color: #a9a196; font-family: var(--file-font); font-size: .8rem; line-height: 1.65; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -185,5 +182,4 @@ pre { max-height: 620px; overflow: auto; margin: 0; padding: 18px; border: 1px s
   .board-heading { flex-direction: column; }
   .board-panel { padding: 14px; }
   .board-scroll { max-height: 68vh; }
-  .board-legend { gap: 9px 14px; }
 }
