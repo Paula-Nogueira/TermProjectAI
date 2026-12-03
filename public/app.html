@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Turn a podcast transcript into a source-linked draft extraction.">
   <title>Transcript extraction</title>
-  <link rel="icon" type="image/svg+xml" href="casefile-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="casefile-favicon.svg">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="bootstrap.js"></script>
 </head>
@@ -16,7 +16,7 @@
     <nav class="site-header" aria-label="Main navigation">
       <a class="site-brand" href="index.html" aria-label="Casefile home">
         <img src="casefile-icon.svg" alt="" width="44" height="44">
-        <span class="site-brand-copy"><strong>CASEFILE</strong><small>Transcript investigations</small></span>
+        <span class="site-brand-copy"><strong>CASEFILE</strong><small>UNCOVER THE TRUTH</small></span>
       </a>
       <div class="site-account">
         <span class="site-account-status" aria-live="polite">Checking account…</span>
@@ -29,25 +29,8 @@
       <h1>Transcript extraction</h1>
       <p>Paste a podcast transcript to create a draft summary of the case, people, events, and stated relationships,
         with supporting excerpts.</p>
-      <p><a class="board-link" href="../">Back to home</a> · <a class="board-link" href="board.html">Open the fictional sample pegboard</a></p>
+      <p><a class="board-link" href="board.html">Open the fictional sample pegboard</a></p>
     </header>
-
-    <section class="panel" aria-labelledby="auth-heading">
-      <h2 id="auth-heading">Account</h2>
-      <p id="auth-status" class="status" role="status" aria-live="polite">Checking sign-in status…</p>
-      <form id="auth-form">
-        <label for="auth-email">Email</label>
-        <input id="auth-email" type="email" autocomplete="email" required>
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
-        <div class="auth-actions">
-          <button type="submit" name="action" value="signin">Sign in</button>
-          <button type="submit" name="action" value="signup">Create account</button>
-          <button id="reset-password" class="secondary-button" type="button">Reset password</button>
-          <button id="signout" class="secondary-button" type="button" hidden>Sign out</button>
-        </div>
-      </form>
-    </section>
 
     <section class="panel" aria-labelledby="transcript-heading">
       <h2 id="transcript-heading">Transcript</h2>
@@ -82,17 +65,27 @@
       <p id="status" class="status" role="status" aria-live="polite">Ready when you are.</p>
     </section>
 
-    <section class="panel result-panel" aria-labelledby="result-heading">
-      <div class="result-heading">
-        <div>
-          <h2 id="result-heading">Extraction JSON</h2>
-          <p class="hint">Draft claims derived from the transcript. They are not independently verified.</p>
+    <details class="panel result-panel" aria-labelledby="result-heading">
+      <summary class="result-summary">
+        <span>
+          <span class="result-summary-title" id="result-heading" role="heading" aria-level="2">Extraction JSON <span>(optional)</span></span>
+          <span class="hint">Draft claims derived from the transcript. They are not independently verified.</span>
+        </span>
+        <span class="disclosure-label" aria-hidden="true">
+          <span class="closed-label">View JSON</span>
+          <span class="open-label">Hide JSON</span>
+          <span class="disclosure-chevron"></span>
+        </span>
+      </summary>
+      <div class="result-content">
+        <div class="result-heading">
+          <span class="hint">Copy the structured extraction as JSON.</span>
+          <button id="copy-button" class="secondary-button" type="button" disabled>Copy JSON</button>
         </div>
-        <button id="copy-button" class="secondary-button" type="button" disabled>Copy JSON</button>
+        <pre id="result" tabindex="0"
+          aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
       </div>
-      <pre id="result" tabindex="0"
-        aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
-    </section>
+    </details>
     <section id="extraction-board" class="panel board-panel" aria-labelledby="board-title" hidden>
       <div class="board-heading">
         <div>

@@ -27,10 +27,10 @@ body {
 .container { width: min(900px, calc(100% - 32px)); margin: 0 auto; padding: 60px 0 76px; }
 .site-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 0 44px; padding: 0 0 16px; border-bottom: 1px solid #3c3934; }
 .site-brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; color: var(--paper); text-decoration: none; }
-.site-brand img { display: block; flex: 0 0 auto; border: 1px solid #817253; border-radius: 7px; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); }
+.site-brand img { display: block; width: 52px; height: 52px; flex: 0 0 auto; border: 1px solid #817253; border-radius: 8px; box-shadow: 0 3px 10px rgb(0 0 0 / 35%); }
 .site-brand-copy { display: grid; gap: 2px; }
-.site-brand-copy strong { font-family: var(--display-font); font-size: 1.22rem; letter-spacing: .08em; }
-.site-brand-copy small { color: var(--muted); font-family: var(--file-font); font-size: .68rem; letter-spacing: .02em; }
+.site-brand-copy strong { font-family: Arial, Helvetica, sans-serif; font-size: 1.28rem; font-weight: 900; letter-spacing: .07em; }
+.site-brand-copy small { color: var(--amber-bright); font-family: Arial, Helvetica, sans-serif; font-size: .62rem; font-weight: 750; letter-spacing: .11em; }
 .site-account { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
 .site-account-status { max-width: min(32vw, 300px); overflow: hidden; color: #c1b9ae; font-family: var(--file-font); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
 .site-signin-link { color: var(--amber-bright); font-size: .88rem; font-weight: 750; text-underline-offset: 4px; white-space: nowrap; }
@@ -67,7 +67,19 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .button-link { display: inline-flex; align-items: center; min-height: 43px; padding: 0 18px; border: 1px solid var(--amber); border-radius: 4px; color: #171411; background: var(--amber); font-weight: 750; text-decoration: none; transition: background-color .16s ease, transform .16s ease; }
 .button-link:hover { background: var(--amber-bright); transform: translateY(-1px); }
 .status { min-height: 1.4em; margin: 16px 0 0; color: #c1b9ae; font-family: var(--file-font); font-size: .84rem; }
-.result-panel { padding-bottom: 18px; }
+.result-panel { padding: 0; overflow: hidden; }
+.result-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 25px; cursor: pointer; list-style: none; }
+.result-summary::-webkit-details-marker { display: none; }
+.result-summary:hover .result-summary-title { color: var(--amber-bright); }
+.result-summary:focus-visible { outline: 2px solid var(--amber); outline-offset: -4px; }
+.result-summary-title { display: block; margin-bottom: 5px; color: var(--paper); font-family: var(--display-font); font-size: 1.35rem; font-style: italic; font-weight: 500; transition: color .16s ease; }
+.result-summary-title > span { color: var(--muted); font-family: var(--file-font); font-size: .68rem; font-style: normal; }
+.disclosure-label { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--amber-bright); font-size: .82rem; font-weight: 750; }
+.open-label, .result-panel[open] .closed-label { display: none; }
+.result-panel[open] .open-label { display: inline; }
+.disclosure-chevron { width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .16s ease; }
+.result-panel[open] .disclosure-chevron { transform: rotate(225deg) translate(-1px, -1px); }
+.result-content { padding: 0 25px 20px; }
 .result-heading { align-items: flex-start; margin-bottom: 16px; }
 .result-heading h2 { margin-bottom: 5px; }
 .secondary-button { min-height: 37px; padding: 0 13px; color: #ded5c8; border-color: #575047; background: #292827; font-size: .85rem; }
@@ -155,14 +167,17 @@ pre { max-height: 620px; overflow: auto; margin: 0; padding: 18px; border: 1px s
   .container { padding-top: 24px; }
   .site-header { align-items: flex-start; margin-bottom: 32px; }
   .site-brand { gap: 8px; }
-  .site-brand img { width: 38px; height: 38px; }
+  .site-brand img { width: 44px; height: 44px; }
   .site-brand-copy strong { font-size: 1.02rem; }
-  .site-brand-copy small { font-size: .58rem; }
+  .site-brand-copy small { font-size: .51rem; }
   .site-account { flex-wrap: wrap; gap: 7px; }
   .site-account-status { max-width: 42vw; font-size: .67rem; }
   .site-signin-link { font-size: .82rem; }
   .site-signout-button { min-height: 32px; padding: 0 9px; font-size: .78rem; }
   .panel { padding: 18px; }
+  .result-panel { padding: 0; }
+  .result-summary { padding: 18px; }
+  .result-content { padding: 0 18px 18px; }
   .form-footer { align-items: stretch; flex-direction: column; }
   .form-footer button { width: 100%; }
   .result-heading { align-items: flex-start; }
