@@ -2,7 +2,8 @@ import { validateExtraction } from "./validation.js";
 import { renderPegboard, clearPegboard } from "./board.js";
 import { ollamaProvider } from "./ollama-provider.js";
 import { MAX_TRANSCRIPT_LENGTH, buildExtractionPrompt } from "./extraction-prompt.js";
-import { EXTRACTION_SCHEMA, expandExtraction } from "./extraction-format.js";
+import { EXTRACTION_SCHEMA, expandExtraction, describeRemoved } from "./extraction-format.js";
+import { segmentTranscript } from "./transcript-segments.js";
 
 // The Firebase modules load from Google's CDN. If that fails (offline, blocked),
 // keep the page usable with Ollama and explain what is missing.
@@ -110,15 +111,16 @@ form.addEventListener("submit", async (event) => {
   showResult("Working…");
 
   try {
+    const { sentences, podcastNames, numberedTranscript } = segmentTranscript(transcript);
     const { text, usage } = await activeProvider.generate({
       model: modelSelect.value,
-      prompt: buildExtractionPrompt(transcript),
+      prompt: buildExtractionPrompt(numberedTranscript, podcastNames),
       schema: EXTRACTION_SCHEMA,
     });
     let compact;
     try { compact = JSON.parse(text); }
     catch { throw new Error("The model did not return valid JSON. Try again or choose another model."); }
-    const { extraction, errors: formatErrors } = expandExtraction(compact);
+    const { extraction, removed, errors: formatErrors } = expandExtraction(compact, { sentences, podcastNames });
     const validationErrors = extraction ? validateExtraction(extraction, transcript) : formatErrors;
     if (validationErrors.length) {
       throw new Error(`The model response did not pass validation: ${validationErrors.slice(0, 3).join("; ")}. Try again or choose another model.`);
@@ -127,7 +129,8 @@ form.addEventListener("submit", async (event) => {
     showResult(JSON.stringify(extraction, null, 2));
     renderPegboard(extraction);
     boardSection.hidden = false;
-    status.textContent = `Extraction complete. The JSON passed validation in this page.${usage ? ` Used ${usage.input.toLocaleString("en")} input and ${usage.output.toLocaleString("en")} output tokens.` : ""}`;
+    const removedNote = describeRemoved(removed);
+    status.textContent = `Extraction complete. The JSON passed validation in this page.${removedNote ? ` ${removedNote}` : ""}${usage ? ` Used ${usage.input.toLocaleString("en")} input and ${usage.output.toLocaleString("en")} output tokens.` : ""}`;
     copyButton.disabled = false;
   } catch (error) {
     status.textContent = error instanceof TypeError

@@ -89,6 +89,7 @@ public/                 Everything the site serves (Firebase Hosting root)
   sample-extraction.json  Fictional sample (also used by the tests)
   extraction-prompt.js  The instructions sent to the model + transcript limit
   extraction-format.js  Compact answer format (JSON Schema) and its expansion
+  transcript-segments.js  Numbers sentences; finds the podcast's hosts/producers
   validation.js         Checks model output against the data contract
   ollama-provider.js    Ollama on the user's computer
   gemini-provider.js    Gemini through Firebase AI Logic

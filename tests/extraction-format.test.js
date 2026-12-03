@@ -1,89 +1,82 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { EXTRACTION_SCHEMA, expandExtraction } from "../public/extraction-format.js";
+import { EXTRACTION_SCHEMA, expandExtraction, describeRemoved } from "../public/extraction-format.js";
+import { segmentTranscript } from "../public/transcript-segments.js";
 import { validateExtraction } from "../public/validation.js";
 
-const sample = JSON.parse(readFileSync("public/sample-extraction.json", "utf8"));
+const transcript = readFileSync("tests/fixtures/host-heavy-transcript.txt", "utf8").trim();
+const segments = segmentTranscript(transcript);
+const n = (start) => segments.sentences.findIndex((s) => s.text.startsWith(start));
 
-// The sample extraction rewritten in the compact format the model writes.
-function compactFromSample() {
-  const quotes = [];
-  const quoteIndex = (excerpt) => {
-    let index = quotes.indexOf(excerpt);
-    if (index === -1) index = quotes.push(excerpt) - 1;
-    return index;
-  };
-  const ids = new Map([[sample.case.id, "case"]]);
-  const claim = (item, id) => {
-    if (id) ids.set(item.id, id);
-    const result = { ...(id ? { id } : {}), description: item.description, evidence: item.evidence.map(quoteIndex) };
-    if (item.uncertain !== undefined) result.uncertain = item.uncertain;
-    return result;
-  };
-  const compact = {
-    quotes,
-    case: claim(sample.case),
-    people: sample.people.map((item, i) => claim(item, `p${i + 1}`)),
-    events: sample.events.map((item, i) => claim(item, `e${i + 1}`)),
-  };
-  compact.relationships = sample.relationships.map((item) => ({
-    from: ids.get(item.from), to: ids.get(item.to), label: item.label,
-    evidence: item.evidence.map(quoteIndex),
-    ...(item.uncertain !== undefined ? { uncertain: item.uncertain } : {}),
-  }));
-  return compact;
-}
+// What a good model answer for the fixture looks like, plus the host the
+// model was told to leave out.
+const answer = () => ({
+  case: { description: "A ferry mechanic went missing after his empty rowboat was found.", evidence: [n("In the autumn"), n("So the boat")] },
+  people: [
+    { id: "p1", name: "Tobias Wren", description: "Ferry mechanic who owned the boat.", evidence: [n("So the boat")] },
+    { id: "p2", name: "Ilse Wren", description: "His sister, who reported him missing.", evidence: [n("His sister")] },
+    { id: "p3", name: "Ossian Vale", description: "Guest who lived in the town.", evidence: [n("I did, for five")] },
+    { id: "p4", name: "Petra Lune", description: "Producer of the show.", evidence: [n("Thanks, Ossian")] },
+  ],
+  events: [
+    { id: "e1", description: "An empty rowboat was found drifting in autumn 2019.", evidence: [n("In the autumn")] },
+    { id: "e2", description: "Some townspeople believe he left on purpose.", uncertain: true, evidence: [n("Some people")] },
+  ],
+  relationships: [
+    { from: "p2", to: "p1", label: "reported missing", evidence: [n("His sister")] },
+    { from: "p1", to: "e1", label: "owned the boat in", evidence: [n("So the boat")] },
+    { from: "p3", to: "case", label: "lived near", evidence: [n("I did, for five")] },
+  ],
+});
 
-const transcript = [...new Set([sample.case, ...sample.people, ...sample.events, ...sample.relationships]
-  .flatMap((item) => item.evidence))].join("\n");
-
-test("expands the compact format into the data contract, keeping every claim and link", () => {
-  const { extraction, errors } = expandExtraction(compactFromSample());
+test("expands sentence numbers into exact transcript evidence that passes validation", () => {
+  const { extraction, errors } = expandExtraction(answer(), segments);
   assert.deepEqual(errors, []);
   assert.deepEqual(validateExtraction(extraction, transcript), []);
-  assert.equal("sources" in extraction, false);
-  assert.equal(extraction.case.id, "case-1");
-  assert.deepEqual(extraction.people.map((p) => p.id), ["person-1", "person-2"]);
-  assert.deepEqual(extraction.events.map((e) => e.id), ["event-1", "event-2", "event-3"]);
-  // Same descriptions, quotes, uncertainty, and links as the original sample.
-  const strip = (item) => ({ description: item.description, uncertain: item.uncertain, excerpts: item.evidence });
-  assert.deepEqual(extraction.people.map(strip), sample.people.map(strip));
-  assert.deepEqual(extraction.events.map(strip), sample.events.map(strip));
-  const linkNames = (data) => {
-    const names = new Map([data.case, ...data.people, ...data.events].map((item) => [item.id, item.description]));
-    return data.relationships.map((r) => [names.get(r.from), r.label, names.get(r.to), r.uncertain, r.evidence]);
-  };
-  assert.deepEqual(linkNames(extraction), linkNames(sample));
+  assert.deepEqual(extraction.people[0], { id: "person-1", description: "Ferry mechanic who owned the boat.", evidence: ["So the boat belonged to a ferry mechanic named Tobias Wren."] });
+  assert.equal(extraction.events[1].uncertain, true);
+  assert.deepEqual(extraction.relationships.map((r) => [r.id, r.from, r.label, r.to]), [
+    ["rel-1", "person-2", "reported missing", "person-1"],
+    ["rel-2", "person-1", "owned the boat in", "event-1"],
+  ]);
 });
 
-test("listing each quote once makes the answer smaller than the contract", () => {
-  const compactSize = JSON.stringify(compactFromSample()).length;
-  const contractSize = JSON.stringify(sample).length;
-  assert.ok(compactSize < contractSize * 0.8, `${compactSize} vs ${contractSize}`);
+test("removes the podcast's own people and their connections, and says so", () => {
+  const { extraction, removed } = expandExtraction(answer(), segments);
+  assert.deepEqual(extraction.people.map((p) => p.description), ["Ferry mechanic who owned the boat.", "His sister, who reported him missing."]);
+  assert.deepEqual(removed, { speakers: ["Ossian Vale", "Petra Lune"], unsupported: 0 });
+  assert.deepEqual(extraction.relationships.map((r) => r.label), ["reported missing", "owned the boat in"]);
+  assert.equal(describeRemoved(removed), "Left out 2 podcast hosts or producers (Ossian Vale, Petra Lune).");
+  assert.equal(describeRemoved({ speakers: ["A"], unsupported: 0 }), "Left out a podcast host or producer (A).");
+  assert.equal(describeRemoved({ speakers: ["A", "B"], unsupported: 2 }), "Left out 2 podcast hosts or producers (A, B) and removed 2 items without valid transcript evidence.");
+  assert.equal(describeRemoved({ speakers: [], unsupported: 0 }), "");
 });
 
-test("reports missing quotes, unknown links, duplicate ids, and wrong types", () => {
-  const base = () => compactFromSample();
-  const cases = [
-    [(c) => { c.people[0].evidence = [99]; }, /people\[0\] refers to quote 99/],
-    [(c) => { c.relationships[0].to = "e42"; }, /relationships\[0\]\.to 'e42' is not the case/],
-    [(c) => { c.events[0].id = "p1"; }, /duplicate id 'p1'/],
-    [(c) => { c.people[0].evidence = ["0"]; }, /refers to quote "0"/],
-    [(c) => { delete c.quotes; }, /quotes must be an array/],
-    [(c) => { c.case = []; }, /case must be an object/],
-  ];
-  for (const [change, pattern] of cases) {
-    const compact = base();
-    change(compact);
-    const { extraction, errors } = expandExtraction(compact);
-    assert.equal(extraction, null);
-    assert.ok(errors.some((error) => pattern.test(error)), `${pattern}: ${errors.join("; ")}`);
-  }
-  assert.deepEqual(expandExtraction(null).errors, ["response must be a JSON object"]);
+test("drops items with invalid sentence numbers or links instead of rejecting everything", () => {
+  const compact = answer();
+  compact.events[0].evidence = [999, -1, "3"];
+  compact.relationships.push({ from: "p9", to: "case", label: "unknown", evidence: [0] });
+  compact.people.push({ id: "p1", name: "Duplicate", description: "Duplicate id.", evidence: [0] });
+  const { extraction, removed } = expandExtraction(compact, segments);
+  assert.deepEqual(extraction.events.map((e) => e.id), ["event-1"]);
+  assert.equal(extraction.events[0].uncertain, true);
+  assert.deepEqual(extraction.relationships.map((r) => r.label), ["reported missing"]);
+  assert.equal(removed.unsupported, 4);
+  assert.deepEqual(validateExtraction(extraction, transcript), []);
 });
 
-test("the schema lists quotes first and requires every section", () => {
-  assert.equal(Object.keys(EXTRACTION_SCHEMA.properties)[0], "quotes");
-  assert.deepEqual(EXTRACTION_SCHEMA.required, ["quotes", "case", "people", "events", "relationships"]);
+test("rejects answers with the wrong shape or an unsupported case", () => {
+  assert.deepEqual(expandExtraction(null, segments).errors, ["response must be a JSON object"]);
+  assert.match(expandExtraction({ case: {}, people: [], events: {} , relationships: [] }, segments).errors.join(), /events must be an array/);
+  const noCase = answer();
+  noCase.case.evidence = [500];
+  assert.match(expandExtraction(noCase, segments).errors[0], /case needs/);
+});
+
+test("the schema asks for sentence numbers and person names", () => {
+  assert.deepEqual(EXTRACTION_SCHEMA.required, ["case", "people", "events", "relationships"]);
+  assert.deepEqual(EXTRACTION_SCHEMA.properties.people.items.properties.evidence, { type: "array", items: { type: "integer" } });
+  assert.ok(EXTRACTION_SCHEMA.properties.people.items.required.includes("name"));
+  assert.equal("quotes" in EXTRACTION_SCHEMA.properties, false);
 });

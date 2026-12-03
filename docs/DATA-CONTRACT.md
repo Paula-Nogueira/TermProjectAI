@@ -27,5 +27,11 @@ IDs must be unique. Relationship endpoints must refer to the case or a person/ev
 
 ## What the model writes
 
-To save output tokens, the model does not write this contract directly. It answers in a compact format, enforced with a JSON Schema (`EXTRACTION_SCHEMA` in [`public/extraction-format.js`](../public/extraction-format.js)): each transcript quote is listed once in `quotes` and claims refer to it by number, and relationship IDs are left out. The page expands that answer into the contract above (with IDs `case-1`, `person-1`, `event-1`, `rel-1`, ...) before validating and displaying it, so the board and the JSON shown to users always follow this contract.
+The model does not write this contract directly. The page splits the transcript into numbered sentences ([`public/transcript-segments.js`](../public/transcript-segments.js)), and the model answers in a compact format enforced with a JSON Schema (`EXTRACTION_SCHEMA` in [`public/extraction-format.js`](../public/extraction-format.js)): evidence is a list of sentence numbers, people also get a `name`, and relationship IDs are left out. The page then:
 
+- fills in each piece of evidence with the exact sentence text, so evidence always matches the transcript (the model cannot alter a quote);
+- removes people who are the podcast's own hosts, guests, or producers (speaker labels such as `STEVEN CHUA:` and names introduced with a role, such as "Host, Steven Chua" or "Our producers are ..."), together with their connections;
+- drops items whose sentence numbers or links are invalid, instead of rejecting the whole answer;
+- gives items readable IDs (`case-1`, `person-1`, `event-1`, `rel-1`, ...) and validates the result.
+
+The status line says what was left out. The board and the JSON shown to users always follow the contract above.
