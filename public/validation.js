@@ -1,5 +1,25 @@
 // Shared by the browser and Node's built-in test runner.
 (function (root) {
+  // Models often re-type quotes slightly: curly vs straight quotes, dashes,
+  // line breaks, capitalisation, or wrapping the excerpt in quote marks. Compare
+  // on normalised text so those still count, while the excerpt must remain one
+  // contiguous passage of the transcript.
+  function normalizeForMatch(text) {
+    return text
+      .normalize("NFKC")
+      .replace(/[\u2018\u2019\u201A\u201B\u2032`]/g, "'")
+      .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+      .replace(/[\u2010-\u2015\u2212]/g, "-")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  function excerptInTranscript(excerpt, transcript) {
+    const needle = normalizeForMatch(excerpt).replace(/^["'\s]+|["'\s]+$/g, "");
+    return needle.length > 0 && normalizeForMatch(transcript).includes(needle);
+  }
+
   function validateExtraction(data, transcript) {
     const errors = [];
     const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -38,7 +58,7 @@
           errors.push(`${name} must reference transcript-1 and include an excerpt`);
           return;
         }
-        if (typeof transcript !== "string" || !transcript.includes(evidence.excerpt)) errors.push(`${name}.excerpt is not an exact passage from the transcript`);
+        if (typeof transcript !== "string" || !excerptInTranscript(evidence.excerpt, transcript)) errors.push(`${name}.excerpt is not an exact passage from the transcript`);
         for (const field of ["startSeconds", "endSeconds"]) {
           if (evidence[field] !== undefined && (typeof evidence[field] !== "number" || evidence[field] < 0)) errors.push(`${name}.${field} must be non-negative`);
         }
@@ -66,6 +86,6 @@
     return errors;
   }
 
-  root.ExtractionValidation = { validateExtraction };
+  root.ExtractionValidation = { validateExtraction, excerptInTranscript };
   if (typeof module !== "undefined" && module.exports) module.exports = root.ExtractionValidation;
 })(typeof window !== "undefined" ? window : globalThis);
