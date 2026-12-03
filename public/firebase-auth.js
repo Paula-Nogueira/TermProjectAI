@@ -8,7 +8,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getLoginRedirect, getPostLoginDestination, isLoginPath } from "./auth-routing.mjs";
+import { getPostLoginDestination, isLoginPath } from "./auth-routing.mjs";
 
 async function initializeFirebaseAuth() {
   const response = await fetch("firebase-config.json");
@@ -20,7 +20,7 @@ async function initializeFirebaseAuth() {
 
   const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  if (["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).has("authEmulator")) {
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   }
   return auth;
@@ -50,7 +50,7 @@ form?.addEventListener("submit", async (event) => {
     const auth = await authReady;
     if (action === "signup") await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
     else await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-    navigateAfterSignIn();
+    if (isLoginPath(location.pathname)) navigateAfterSignIn();
   } catch (error) {
     if (authStatus) authStatus.textContent = friendlyAuthError(error);
   }
@@ -84,8 +84,6 @@ authReady.then((auth) => onAuthStateChanged(auth, (user) => {
   form?.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
   document.dispatchEvent(new CustomEvent("firebase-auth-state", { detail: { user } }));
   if (isLoginPath(location.pathname) && signedIn) navigateAfterSignIn();
-  const loginRedirect = getLoginRedirect(location.pathname, user, location.search);
-  if (loginRedirect) location.replace(loginRedirect);
 })).catch((error) => {
   if (authStatus) authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;
 });

@@ -16,16 +16,16 @@ async function initializeExtractionApi() {
   if (!isLocalDevelopment && !siteKey) {
     throw new Error("Add the registered reCAPTCHA Enterprise site key as recaptchaSiteKey in firebase-config.json before using the extraction service.");
   }
-  if (isLocalDevelopment) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-
   const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
-  initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey || "local-debug-site-key"),
-    isTokenAutoRefreshEnabled: true,
-  });
+  if (!isLocalDevelopment) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
 
   const functions = getFunctions(app, "us-central1");
-  if (isLocalDevelopment && new URLSearchParams(location.search).has("functionsEmulator")) {
+  if (isLocalDevelopment) {
     connectFunctionsEmulator(functions, "127.0.0.1", 5001);
   }
   return {

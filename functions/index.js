@@ -9,6 +9,7 @@ initializeApp();
 
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const huggingFaceToken = defineSecret("HF_TOKEN");
+const enforceAppCheck = process.env.FUNCTIONS_EMULATOR !== "true";
 let hfModelsCache = [];
 let hfModelsCachedAt = 0;
 
@@ -41,6 +42,7 @@ const handleGeminiExtract = createExtractHandler({
   },
 });
 const handleGeminiListModels = createListModelsHandler({
+  requireAuth: false,
   listModels: () => listGeminiModels({ apiKey: geminiApiKey.value() }),
   failureMessage: "Gemini models could not be loaded. Check the server secret and API project access.",
 });
@@ -53,7 +55,7 @@ const handleHuggingFaceListModels = createListModelsHandler({ listModels: getHug
 
 exports.extractGeminiTranscript = onCall({
   region: "us-central1",
-  enforceAppCheck: true,
+  enforceAppCheck,
   timeoutSeconds: 120,
   memory: "512MiB",
   maxInstances: 5,
@@ -62,7 +64,7 @@ exports.extractGeminiTranscript = onCall({
 
 exports.listGeminiModels = onCall({
   region: "us-central1",
-  enforceAppCheck: true,
+  enforceAppCheck,
   timeoutSeconds: 25,
   maxInstances: 2,
   secrets: [geminiApiKey],
@@ -70,7 +72,7 @@ exports.listGeminiModels = onCall({
 
 exports.extractHuggingFaceTranscript = onCall({
   region: "us-central1",
-  enforceAppCheck: true,
+  enforceAppCheck,
   timeoutSeconds: 120,
   memory: "512MiB",
   maxInstances: 5,
@@ -79,7 +81,7 @@ exports.extractHuggingFaceTranscript = onCall({
 
 exports.listHuggingFaceModels = onCall({
   region: "us-central1",
-  enforceAppCheck: true,
+  enforceAppCheck,
   timeoutSeconds: 25,
   maxInstances: 2,
   secrets: [huggingFaceToken],

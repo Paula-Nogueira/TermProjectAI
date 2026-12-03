@@ -42,9 +42,9 @@ function createExtractHandler({ generate, validateExtraction, models, providerEr
   };
 }
 
-function createListModelsHandler({ listModels, failureMessage = "Hugging Face models could not be loaded. Check the server configuration and try again." }) {
+function createListModelsHandler({ listModels, requireAuth = true, failureMessage = "Hugging Face models could not be loaded. Check the server configuration and try again." }) {
   return async function handleListModels(request) {
-    if (typeof request?.auth?.uid !== "string" || !request.auth.uid) {
+    if (requireAuth && (typeof request?.auth?.uid !== "string" || !request.auth.uid)) {
       throw new RequestError("unauthenticated", "Sign in before listing available models.");
     }
     try { return { models: await listModels() }; }
