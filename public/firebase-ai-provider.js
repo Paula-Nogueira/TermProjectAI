@@ -1,10 +1,15 @@
+// Gemini through Firebase AI Logic (Gemini Developer API). This works on the
+// no-cost Spark plan: Firebase keeps the Gemini API key, so no server or secret
+// is needed here. App Check (reCAPTCHA Enterprise) is what limits access.
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
-import { getFunctions, connectFunctionsEmulator, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
+import { getAI, GoogleAIBackend, getGenerativeModel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
+import { friendlyGeminiError as describeGeminiError } from "./gemini-errors.mjs";
 
+export const GEMINI_MODELS = ["gemini-3.5-flash-lite"];
 const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-async function initializeExtractionApi() {
+async function initializeFirebaseAI() {
   const response = await fetch("firebase-config.json");
   if (!response.ok) throw new Error(`Could not load firebase-config.json (HTTP ${response.status}).`);
   const firebaseConfig = await response.json();
@@ -14,66 +19,59 @@ async function initializeExtractionApi() {
 
   const siteKey = typeof firebaseConfig.recaptchaSiteKey === "string" ? firebaseConfig.recaptchaSiteKey.trim() : "";
   if (!isLocalDevelopment && !siteKey) {
-    throw new Error("Add the registered reCAPTCHA Enterprise site key as recaptchaSiteKey in firebase-config.json before using the extraction service.");
-  }
-  const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
-  if (!isLocalDevelopment) {
-    initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(siteKey),
-      isTokenAutoRefreshEnabled: true,
-    });
+    throw new Error("Add the registered reCAPTCHA Enterprise site key as recaptchaSiteKey in firebase-config.json before using Gemini.");
   }
 
-  const functions = getFunctions(app, "us-central1");
-  if (isLocalDevelopment) {
-    connectFunctionsEmulator(functions, "127.0.0.1", 5001);
-  }
-  return {
-    extractGemini: httpsCallable(functions, "extractGeminiTranscript", { timeout: 120_000 }),
-    listGeminiModels: httpsCallable(functions, "listGeminiModels", { timeout: 25_000 }),
-    extractHuggingFace: httpsCallable(functions, "extractHuggingFaceTranscript", { timeout: 120_000 }),
-    listHuggingFaceModels: httpsCallable(functions, "listHuggingFaceModels", { timeout: 25_000 }),
-  };
+  // On localhost, Firebase prints an App Check debug token in the browser
+  // console. Register it once in Firebase Console > App Check > Apps >
+  // Manage debug tokens, and keep it private.
+  if (isLocalDevelopment) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+
+  const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
+  initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(siteKey || "local-debug-site-key"),
+    isTokenAutoRefreshEnabled: true,
+  });
+
+  return getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
 }
 
-const extractionApiReady = initializeExtractionApi();
+const firebaseAIReady = initializeFirebaseAI();
+const friendlyGeminiError = (error) => describeGeminiError(error, { isLocalDevelopment });
 
 window.ExtractionProviders.gemini = {
   id: "gemini",
-  label: "Gemini (Firebase Functions, sign-in required)",
-  connectionHelp: "Check that Firebase Functions is deployed, the GEMINI_API_KEY secret is configured, and Firebase App Check is set up.",
+  label: "Gemini (Firebase AI Logic, sign-in required)",
+  connectionHelp: "Check that Firebase AI Logic and App Check are set up for this project.",
 
   async listModels() {
-    const api = await extractionApiReady;
-    const result = await api.listGeminiModels({});
-    if (!Array.isArray(result.data?.models)) throw new Error("Gemini returned an unexpected model list.");
-    return result.data.models;
+    await firebaseAIReady;
+    return [...GEMINI_MODELS];
   },
 
-  async generate({ model, transcript }) {
-    const api = await extractionApiReady;
-    const result = await api.extractGemini({ model, transcript });
-    if (typeof result.data?.extraction !== "object") throw new Error("The extraction service returned an unexpected response.");
-    return JSON.stringify(result.data.extraction);
-  },
-};
-
-window.ExtractionProviders.huggingface = {
-  id: "huggingface",
-  label: "Hugging Face Inference Providers (sign-in required)",
-  connectionHelp: "Check that Firebase Functions is deployed and the HF_TOKEN secret has permission to call Hugging Face Inference Providers.",
-
-  async listModels() {
-    const api = await extractionApiReady;
-    const result = await api.listHuggingFaceModels({});
-    if (!Array.isArray(result.data?.models)) throw new Error("Hugging Face returned an unexpected model list.");
-    return result.data.models;
-  },
-
-  async generate({ model, transcript }) {
-    const api = await extractionApiReady;
-    const result = await api.extractHuggingFace({ model, transcript });
-    if (typeof result.data?.extraction !== "object") throw new Error("The extraction service returned an unexpected response.");
-    return JSON.stringify(result.data.extraction);
+  async generate({ model, prompt }) {
+    const ai = await firebaseAIReady;
+    if (!GEMINI_MODELS.includes(model)) throw new Error("Choose a supported Gemini model.");
+    const generativeModel = getGenerativeModel(ai, {
+      model,
+      generationConfig: {
+        responseMimeType: "application/json",
+        temperature: 0,
+        // Reasoning tokens count towards this limit, so leave generous room.
+        maxOutputTokens: 32768,
+      },
+    });
+    let result;
+    try { result = await generativeModel.generateContent(prompt); }
+    catch (error) { throw new Error(friendlyGeminiError(error)); }
+    const finishReason = result.response.candidates?.[0]?.finishReason;
+    if (finishReason === "MAX_TOKENS") {
+      throw new Error("Gemini's answer was cut off because it was too long. Try a shorter transcript.");
+    }
+    if (finishReason && !["STOP", "FINISH_REASON_UNSPECIFIED"].includes(finishReason)) {
+      throw new Error(`Gemini stopped before finishing (${finishReason}). Try again or use a different transcript.`);
+    }
+    try { return result.response.text(); }
+    catch (error) { throw new Error(friendlyGeminiError(error)); }
   },
 };
