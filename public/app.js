@@ -5,6 +5,9 @@ const { validateExtraction } = window.ExtractionValidation;
 const form = document.querySelector("#transcript-form");
 const transcriptInput = document.querySelector("#transcript");
 const providerSelect = document.querySelector("#provider");
+const providerHelp = document.querySelector("#provider-help");
+const ollamaSetup = document.querySelector("#ollama-setup");
+const ollamaOrigin = document.querySelector("#ollama-origin");
 const modelSelect = document.querySelector("#model");
 const refreshButton = document.querySelector("#refresh-models");
 const submitButton = document.querySelector("#submit-button");
@@ -130,6 +133,12 @@ copyButton.addEventListener("click", async () => {
 
 function selectProvider() {
   provider = providers[providerSelect.value];
+  const isOllama = provider?.id === "ollama";
+  providerHelp.textContent = isOllama
+    ? "Use the Ollama service running on your own computer."
+    : "Transcript text is sent to the selected provider.";
+  ollamaSetup.hidden = !isOllama;
+  ollamaOrigin.textContent = window.location.origin;
   loadModels();
 }
 

@@ -3,8 +3,8 @@
 window.ExtractionProviders = {
   ollama: {
     id: "ollama",
-    label: "Ollama (local)",
-    connectionHelp: "Start Ollama and allow this page's origin in OLLAMA_ORIGINS if the browser blocks the local connection.",
+    label: "Ollama on this computer (local)",
+    connectionHelp: "Ollama must be running on your computer. Allow this site's exact origin in OLLAMA_ORIGINS, restart Ollama, and grant local-network access if your browser asks.",
 
     async listModels() {
       const response = await fetch("http://localhost:11434/api/tags");

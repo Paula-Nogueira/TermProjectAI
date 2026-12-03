@@ -42,7 +42,14 @@
       <form id="transcript-form">
         <label for="provider">AI provider</label>
         <select id="provider" required aria-describedby="provider-help"></select>
-        <p id="provider-help" class="hint model-help">Provider choices come from the adapters in providers.js.</p>
+        <p id="provider-help" class="hint model-help">Choose an AI provider.</p>
+        <p id="ollama-setup" class="hint model-help" hidden>
+          Ollama runs on your own computer; this site sends transcript text to its local Ollama service. Install
+          <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, start it, and
+          allow this site's origin in <code>OLLAMA_ORIGINS</code>. The origin to allow is
+          <code id="ollama-origin"></code>. Restart Ollama after changing the setting. Your browser may also ask
+          permission to access the local network.
+        </p>
         <label for="model">Model</label>
         <div class="model-row">
           <select id="model" required aria-describedby="model-help">

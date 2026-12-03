@@ -84,7 +84,7 @@ authReady.then((auth) => onAuthStateChanged(auth, (user) => {
   form?.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
   document.dispatchEvent(new CustomEvent("firebase-auth-state", { detail: { user } }));
   if (isLoginPath(location.pathname) && signedIn) navigateAfterSignIn();
-  const loginRedirect = getLoginRedirect(location.pathname, user);
+  const loginRedirect = getLoginRedirect(location.pathname, user, location.search);
   if (loginRedirect) location.replace(loginRedirect);
 })).catch((error) => {
   if (authStatus) authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;

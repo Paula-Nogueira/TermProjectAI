@@ -15,7 +15,7 @@ try {
 let allowAppStartup = true;
 try {
   const user = await window.FirebaseAuth?.getCurrentUser();
-  const loginRedirect = getLoginRedirect(location.pathname, user);
+  const loginRedirect = getLoginRedirect(location.pathname, user, location.search);
   if (loginRedirect) {
     location.replace(loginRedirect);
     allowAppStartup = false;

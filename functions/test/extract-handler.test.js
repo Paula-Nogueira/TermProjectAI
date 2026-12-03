@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createExtractHandler, createListModelsHandler, RequestError } = require("../src/extract-handler");
-const { GEMINI_MODELS, buildExtractionPrompt, generateWithGemini, generateWithHuggingFace, listHuggingFaceModels, validateRequest } = require("../src/extraction");
+const { buildExtractionPrompt, generateWithGemini, listGeminiModels, generateWithHuggingFace, listHuggingFaceModels, validateRequest } = require("../src/extraction");
 const { validateExtraction } = require("../src/validation");
 
 const fixture = {
@@ -14,7 +14,7 @@ const fixture = {
 
 function makeHandler(overrides = {}) {
   return createExtractHandler({
-    models: GEMINI_MODELS,
+    models: ["gemini-3.8-flash"],
     generate: async () => JSON.stringify(fixture),
     validateExtraction,
     ...overrides,
@@ -82,7 +82,7 @@ test("calls Gemini with server API credentials and JSON generation settings", as
   let request;
   const raw = await generateWithGemini({
     transcript: "A transcript excerpt.",
-    model: "gemini-4-hydrogen",
+    model: "gemini-3.8-flash",
     apiKey: "server-secret",
     fetchImpl: async (url, options) => {
       request = { url, options };
@@ -90,9 +90,41 @@ test("calls Gemini with server API credentials and JSON generation settings", as
     },
   });
   assert.equal(raw, "{\\\"ok\\\":true}");
-  assert.match(request.url, /gemini-4-hydrogen:generateContent/);
+  assert.match(request.url, /gemini-3\.8-flash:generateContent/);
   assert.equal(request.options.headers["x-goog-api-key"], "server-secret");
   assert.equal(JSON.parse(request.options.body).generationConfig.responseMimeType, "application/json");
+});
+
+test("lists only Gemini models advertising generateContent using the server API key", async () => {
+  let request;
+  const models = await listGeminiModels({
+    apiKey: "server-secret",
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return { ok: true, json: async () => ({ models: [
+        { name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] },
+        { name: "models/gemini-image", supportedGenerationMethods: ["generateImages"] },
+        { name: "models/gemini-3.8-flash", supportedGenerationMethods: ["generateContent"] },
+      ] }) };
+    },
+  });
+  assert.deepEqual(models, ["gemini-3.8-flash"]);
+  assert.equal(request.url, "https://generativelanguage.googleapis.com/v1beta/models");
+  assert.equal(request.options.headers["x-goog-api-key"], "server-secret");
+});
+
+test("rejects Gemini safety blocks and truncated responses", async () => {
+  for (const payload of [
+    { promptFeedback: { blockReason: "SAFETY" } },
+    { candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "{}" }] } }] },
+  ]) {
+    await assert.rejects(generateWithGemini({
+      transcript: "A transcript excerpt.",
+      model: "gemini-3.8-flash",
+      apiKey: "server-secret",
+      fetchImpl: async () => ({ ok: true, json: async () => payload }),
+    }));
+  }
 });
 
 test("lists Hugging Face models with the server token", async () => {

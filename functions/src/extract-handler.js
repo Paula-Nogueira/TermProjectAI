@@ -1,4 +1,4 @@
-const { GEMINI_MODELS, validateRequest } = require("./extraction");
+const { validateRequest } = require("./extraction");
 
 class RequestError extends Error {
   constructor(code, message) {
@@ -7,7 +7,7 @@ class RequestError extends Error {
   }
 }
 
-function createExtractHandler({ generate, validateExtraction, models }) {
+function createExtractHandler({ generate, validateExtraction, models, providerErrorMessage }) {
   return async function handleExtract(request) {
     if (typeof request?.auth?.uid !== "string" || !request.auth.uid) {
       throw new RequestError("unauthenticated", "Sign in before submitting a transcript.");
@@ -25,7 +25,11 @@ function createExtractHandler({ generate, validateExtraction, models }) {
       raw = await generate({ transcript: input.transcript, model: input.model });
     } catch (error) {
       if (error instanceof RequestError) throw error;
-      console.error("Extraction provider request failed", { code: error?.code || "provider-error", status: error?.providerStatus });
+      console.error("Extraction provider request failed", { code: error?.providerCode || error?.code || "provider-error", status: error?.providerStatus });
+      if (providerErrorMessage) {
+        const providerError = providerErrorMessage(error);
+        if (providerError) throw new RequestError(providerError.code, providerError.message);
+      }
       throw new RequestError("unavailable", "The extraction provider could not complete the request. Try again later.");
     }
 
@@ -38,17 +42,17 @@ function createExtractHandler({ generate, validateExtraction, models }) {
   };
 }
 
-function createListModelsHandler({ listModels }) {
+function createListModelsHandler({ listModels, failureMessage = "Hugging Face models could not be loaded. Check the server configuration and try again." }) {
   return async function handleListModels(request) {
     if (typeof request?.auth?.uid !== "string" || !request.auth.uid) {
       throw new RequestError("unauthenticated", "Sign in before listing available models.");
     }
     try { return { models: await listModels() }; }
     catch (error) {
-      console.error("Model listing request failed", { code: error?.code || "provider-error", status: error?.providerStatus });
-      throw new RequestError("unavailable", "Hugging Face models could not be loaded. Check the server configuration and try again.");
+      console.error("Model listing request failed", { code: error?.providerCode || error?.code || "provider-error", status: error?.providerStatus });
+      throw new RequestError("unavailable", failureMessage);
     }
   };
 }
 
-module.exports = { GEMINI_MODELS, RequestError, createExtractHandler, createListModelsHandler };
+module.exports = { RequestError, createExtractHandler, createListModelsHandler };

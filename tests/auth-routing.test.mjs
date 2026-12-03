@@ -13,6 +13,7 @@ test("signed-out visitors to the app are redirected to login", () => {
   assert.equal(isProtectedPath("/index.html"), false);
   assert.equal(isProtectedPath("/app.html"), true);
   assert.equal(getLoginRedirect("/app.html", null), "login.html?returnTo=app.html");
+  assert.equal(getLoginRedirect("/app.html", null, "?authEmulator=1&functionsEmulator=1"), "login.html?returnTo=app.html&authEmulator=1&functionsEmulator=1");
 });
 
 test("signed-in visitors and public pages do not get a login redirect", () => {
@@ -30,6 +31,7 @@ test("a signed-in visitor to the login page is recognized", () => {
 test("post-login destinations allow the sample board and default safely to the app", () => {
   assert.equal(getPostLoginDestination("?returnTo=board.html"), "board.html");
   assert.equal(getPostLoginDestination("?returnTo=app.html"), "app.html");
+  assert.equal(getPostLoginDestination("?returnTo=app.html&authEmulator=1&functionsEmulator=1"), "app.html?authEmulator=1&functionsEmulator=1");
   assert.equal(getPostLoginDestination("?returnTo=https%3A%2F%2Fevil.example"), "app.html");
   assert.equal(getPostLoginDestination(""), "app.html");
 });

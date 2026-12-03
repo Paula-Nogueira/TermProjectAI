@@ -2,7 +2,6 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
-const supportedGeminiModels = ["gemini-3.8-flash", "gemini-4-hydrogen"];
 const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
 async function initializeExtractionApi() {
@@ -31,6 +30,7 @@ async function initializeExtractionApi() {
   }
   return {
     extractGemini: httpsCallable(functions, "extractGeminiTranscript", { timeout: 120_000 }),
+    listGeminiModels: httpsCallable(functions, "listGeminiModels", { timeout: 25_000 }),
     extractHuggingFace: httpsCallable(functions, "extractHuggingFaceTranscript", { timeout: 120_000 }),
     listHuggingFaceModels: httpsCallable(functions, "listHuggingFaceModels", { timeout: 25_000 }),
   };
@@ -44,7 +44,10 @@ window.ExtractionProviders.gemini = {
   connectionHelp: "Check that Firebase Functions is deployed, the GEMINI_API_KEY secret is configured, and Firebase App Check is set up.",
 
   async listModels() {
-    return [...supportedGeminiModels];
+    const api = await extractionApiReady;
+    const result = await api.listGeminiModels({});
+    if (!Array.isArray(result.data?.models)) throw new Error("Gemini returned an unexpected model list.");
+    return result.data.models;
   },
 
   async generate({ model, transcript }) {

@@ -2,7 +2,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const { createExtractHandler, createListModelsHandler, RequestError } = require("./src/extract-handler");
-const { GEMINI_MODELS, generateWithGemini, generateWithHuggingFace, listHuggingFaceModels } = require("./src/extraction");
+const { generateWithGemini, listGeminiModels, generateWithHuggingFace, listHuggingFaceModels } = require("./src/extraction");
 const { validateExtraction } = require("./src/validation");
 
 initializeApp();
@@ -30,9 +30,19 @@ function callable(handler) {
 }
 
 const handleGeminiExtract = createExtractHandler({
-  models: GEMINI_MODELS,
+  models: () => listGeminiModels({ apiKey: geminiApiKey.value() }),
   generate: ({ transcript, model }) => generateWithGemini({ transcript, model, apiKey: geminiApiKey.value() }),
   validateExtraction,
+  providerErrorMessage(error) {
+    if (error?.providerStatus === 429) return { code: "resource-exhausted", message: "The Gemini API rate limit was reached. Wait a little and try again." };
+    if ([401, 403].includes(error?.providerStatus)) return { code: "failed-precondition", message: "The Gemini API key or project does not have access to this model." };
+    if (error?.providerStatus === 404) return { code: "failed-precondition", message: "This Gemini model is no longer available. Refresh the model list and choose another model." };
+    return null;
+  },
+});
+const handleGeminiListModels = createListModelsHandler({
+  listModels: () => listGeminiModels({ apiKey: geminiApiKey.value() }),
+  failureMessage: "Gemini models could not be loaded. Check the server secret and API project access.",
 });
 const handleHuggingFaceExtract = createExtractHandler({
   models: getHuggingFaceModels,
@@ -49,6 +59,14 @@ exports.extractGeminiTranscript = onCall({
   maxInstances: 5,
   secrets: [geminiApiKey],
 }, callable(handleGeminiExtract));
+
+exports.listGeminiModels = onCall({
+  region: "us-central1",
+  enforceAppCheck: true,
+  timeoutSeconds: 25,
+  maxInstances: 2,
+  secrets: [geminiApiKey],
+}, callable(handleGeminiListModels));
 
 exports.extractHuggingFaceTranscript = onCall({
   region: "us-central1",

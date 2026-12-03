@@ -17,7 +17,7 @@ Firebase Authentication is required in the first version. Audio transcription, s
 
 The app offers local [Ollama](https://ollama.com/download), Gemini, and Hugging Face Inference Providers. Cloud provider requests go through authenticated Firebase callable functions; provider credentials are stored as server-side secrets. Ollama is a local development option that calls the user's own Ollama service directly.
 
-For Ollama, install and start it, then download a model in PowerShell, for example: `ollama pull llama3.2`. If the browser cannot connect from `http://localhost:4173`, configure Ollama's `OLLAMA_ORIGINS` setting to allow the page origin.
+For Ollama, install and start it, then download a model in PowerShell, for example: `ollama pull llama3.2`. Ollama can also be selected from the Firebase-hosted site: each visitor must run Ollama on their own computer. Set `OLLAMA_ORIGINS` on that computer to allow the exact site origin shown in the provider help (for example, the project's `https://<project-id>.web.app` origin), then restart Ollama. Grant local-network access if the browser prompts. Do not expose Ollama on a public network; only allow the hosted app's origin. See the official [Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama) for origin configuration.
 
 To run the app, start its local web server with `npm.cmd run dev` and open `http://localhost:4173`. The home page links to the sign-in-protected workspace at `/app.html`; choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page. Firebase Hosting serves files from `public/`.
 
