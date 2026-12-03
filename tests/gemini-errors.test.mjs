@@ -27,3 +27,17 @@ test("explains a disabled AI Logic API and unknown models", () => {
 test("falls back to the original message", () => {
   assert.equal(friendlyGeminiError(new Error("Something odd")), "Gemini could not complete the extraction. Something odd");
 });
+
+test("recognises errors from the message alone when no status is attached", () => {
+  const fetchError = (text) => ({ code: "fetch-error", message: `AI: Error fetching from https://firebasevertexai.googleapis.com/...: ${text}` });
+  assert.match(friendlyGeminiError(fetchError("[429 Too Many Requests] Resource has been exhausted (e.g. check quota).")), /free usage limit/);
+  assert.match(friendlyGeminiError(fetchError("[503 Service Unavailable] The model is overloaded.")), /busy right now/);
+  assert.match(friendlyGeminiError(fetchError("[500 Internal Server Error] Internal error encountered.")), /busy right now/);
+  assert.match(friendlyGeminiError(fetchError("[404 Not Found] models/gemini-x is not found for API version v1beta.")), /not available/);
+});
+
+test("does not label a rejected request setting as a missing model", () => {
+  const message = friendlyGeminiError({ customErrorData: { status: 400 }, message: "[400 Bad Request] maxOutputTokens value is not supported" });
+  assert.doesNotMatch(message, /not available/);
+  assert.match(message, /maxOutputTokens/);
+});

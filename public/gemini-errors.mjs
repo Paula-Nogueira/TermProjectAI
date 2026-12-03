@@ -3,10 +3,10 @@
 export function friendlyGeminiError(error, { isLocalDevelopment = false } = {}) {
   const status = Number(error?.customErrorData?.status) || 0;
   const text = `${error?.code || ""} ${error?.message || ""}`.toLowerCase();
-  if (status === 429 || /quota|rate limit|resource.exhausted/.test(text)) {
+  if (status === 429 || /\b429\b|too many requests|quota|rate.?limit|exhausted/.test(text)) {
     return "Gemini's free usage limit was reached. Wait a minute (or until tomorrow for the daily limit) and try again, or use Ollama.";
   }
-  if ([500, 502, 503, 504].includes(status) || /overloaded|unavailable/.test(text)) {
+  if ([500, 502, 503, 504].includes(status) || /\b50[0234]\b|overloaded|unavailable|internal error/.test(text)) {
     return "Gemini is busy right now. Wait a moment and try again, or use Ollama.";
   }
   if (/api.not.enabled|has not been used|is disabled/.test(text)) {
@@ -17,7 +17,7 @@ export function friendlyGeminiError(error, { isLocalDevelopment = false } = {}) 
       ? "Gemini rejected this request. On localhost, register the App Check debug token printed in the browser console (Firebase Console > App Check > Manage debug tokens)."
       : "Gemini rejected this request. Check that Firebase AI Logic and App Check are set up for this site.";
   }
-  if (status === 404 || /not found|not supported/.test(text)) {
+  if (status === 404 || /\b404\b|models\/\S+ is not found|model .*not found/.test(text)) {
     return "This Gemini model is not available to the project. Choose another model.";
   }
   return `Gemini could not complete the extraction. ${error?.message || ""}`.trim();

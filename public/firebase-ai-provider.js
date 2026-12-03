@@ -57,8 +57,9 @@ window.ExtractionProviders.gemini = {
       generationConfig: {
         responseMimeType: "application/json",
         temperature: 0,
-        // Reasoning tokens count towards this limit, so leave generous room.
-        maxOutputTokens: 32768,
+        // 8192 is accepted by every Gemini model. If a long transcript hits
+        // it, the page reports that the answer was cut off.
+        maxOutputTokens: 8192,
       },
     });
     let result;
