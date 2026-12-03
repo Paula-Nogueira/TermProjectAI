@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 // Project rules that are about which files contain what, so they are checked
 // by reading the files. Behaviour is tested in the other test files.
@@ -31,10 +31,13 @@ test("all Firebase SDK imports use the same version", () => {
   assert.equal(versions.size, 1, [...versions].join(", "));
 });
 
-test("every page links the shared stylesheet and favicon", () => {
+test("every page links the shared stylesheet and favicon, and the files exist", () => {
   for (const page of ["index.html", "app.html", "board.html", "login.html"]) {
     const html = read(page);
     assert.match(html, /href="style\.css"/, page);
-    assert.match(html, /href="casefile-favicon\.svg"/, page);
+    assert.match(html, /href="images\/casefile-favicon\.png"/, page);
+    for (const [, asset] of html.matchAll(/(?:src|href)="(images\/[^"]+)"/g)) {
+      assert.ok(existsSync(new URL(`../public/${asset}`, import.meta.url)), `${page}: ${asset}`);
+    }
   }
 });

@@ -101,7 +101,7 @@ public/                 Everything the site serves (Firebase Hosting root)
   environment.js        localhost / emulator detection
   firebase-config.json  Public Firebase web settings (not secret)
   style.css             Case-file design (noir cork board, rope connections)
-  casefile-*.svg        Logo and favicon
+  images/               Logo and favicon
 tests/                  Unit tests (node --test)
 docs/                   Data contract and emulator notes
 plan/                   Course session plans and progress notes
