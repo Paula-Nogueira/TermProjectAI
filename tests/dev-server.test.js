@@ -1,7 +1,7 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const path = require("node:path");
-const { resolvePublicFile } = require("../dev-server.js");
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { resolvePublicFile } from "../dev-server.js";
 
 const root = path.resolve("public");
 

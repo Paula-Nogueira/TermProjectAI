@@ -4,7 +4,7 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 import { getAI, GoogleAIBackend, getGenerativeModel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
-import { friendlyGeminiError as describeGeminiError } from "./gemini-errors.mjs";
+import { friendlyGeminiError as describeGeminiError } from "./gemini-errors.js";
 
 export const GEMINI_MODELS = ["gemini-3.5-flash-lite"];
 const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
@@ -39,7 +39,7 @@ async function initializeFirebaseAI() {
 const firebaseAIReady = initializeFirebaseAI();
 const friendlyGeminiError = (error) => describeGeminiError(error, { isLocalDevelopment });
 
-window.ExtractionProviders.gemini = {
+export const geminiProvider = {
   id: "gemini",
   label: "Gemini (Firebase AI Logic, sign-in required)",
   connectionHelp: "Check that Firebase AI Logic and App Check are set up for this project.",

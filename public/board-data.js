@@ -1,6 +1,6 @@
 // Normalize board input independently of the DOM so the preparation rules can
 // be checked with Node's built-in test runner.
-function prepareBoardData(data) {
+export function prepareBoardData(data) {
   const input = data && typeof data === "object" ? data : {};
   const caseItem = input.case && typeof input.case.id === "string" ? input.case : null;
   const seen = new Set(caseItem ? [caseItem.id] : []);
@@ -17,6 +17,3 @@ function prepareBoardData(data) {
       && nodeIds.has(item.from) && nodeIds.has(item.to));
   return { caseItem, people, events, relationships };
 }
-
-if (typeof module !== "undefined" && module.exports) module.exports = { prepareBoardData };
-if (typeof window !== "undefined") window.BoardData = { prepareBoardData };

@@ -36,14 +36,11 @@ const authStatus = document.querySelector("#auth-status");
 const resetButton = document.querySelector("#reset-password");
 const signoutButton = document.querySelector("#signout");
 
-window.FirebaseAuth = {
-  ready: authReady,
-  async getCurrentUser() {
-    const auth = await authReady;
-    await auth.authStateReady();
-    return auth.currentUser;
-  },
-};
+export async function getCurrentUser() {
+  const auth = await authReady;
+  await auth.authStateReady();
+  return auth.currentUser;
+}
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();

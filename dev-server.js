@@ -1,10 +1,11 @@
 // Local static server for `npm run dev`: serves every file in public/, like
 // Firebase Hosting does, so new files need no extra setup here.
-const http = require("node:http");
-const fs = require("node:fs");
-const path = require("node:path");
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.join(__dirname, "public");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
 const port = Number(process.env.TERM_PEGBOARD_PORT || 4173);
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -19,7 +20,7 @@ const contentTypes = {
 };
 
 // Map a URL path to a file inside public/, or null if it is not allowed.
-function resolvePublicFile(urlPath, publicRoot = root) {
+export function resolvePublicFile(urlPath, publicRoot = root) {
   let pathname;
   try { pathname = decodeURIComponent(new URL(urlPath, "http://localhost").pathname); }
   catch { return null; }
@@ -53,6 +54,4 @@ function startServer() {
   });
 }
 
-if (require.main === module) startServer();
-
-module.exports = { resolvePublicFile };
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) startServer();

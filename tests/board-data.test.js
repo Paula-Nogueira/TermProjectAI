@@ -1,6 +1,6 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { prepareBoardData } = require("../public/board-data.js");
+import test from "node:test";
+import assert from "node:assert/strict";
+import { prepareBoardData } from "../public/board-data.js";
 
 test("keeps each case, person, and event ID once", () => {
   const result = prepareBoardData({

@@ -1,6 +1,7 @@
 {
   "name": "transcript-pegboard",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node dev-server.js",
     "test": "node --test"

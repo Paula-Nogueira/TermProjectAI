@@ -1,4 +1,5 @@
-(() => {
+import { prepareBoardData } from "./board-data.js";
+
 // Fictional fixture matching fixtures/sample-extraction.json. Keeping it here
 // lets the board open directly from disk without requiring a local web server.
 const sample = {
@@ -116,9 +117,9 @@ function drawConnections(relationships) {
   svg.append(lineLayer, labelLayer);
 }
 
-function renderBoard(data) {
+export function renderPegboard(data) {
   activeData = data;
-  const { caseItem: uniqueCase, people: uniquePeople, events: uniqueEvents, relationships } = window.BoardData.prepareBoardData(data);
+  const { caseItem: uniqueCase, people: uniquePeople, events: uniqueEvents, relationships } = prepareBoardData(data);
   const all = [...(uniqueCase ? [uniqueCase] : []), ...uniquePeople, ...uniqueEvents];
 
   nodeLayer.replaceChildren();
@@ -133,16 +134,14 @@ function renderBoard(data) {
   status.textContent = `${missingCase ? "Case card unavailable · " : ""}Read-only board · ${uniquePeople.length} people · ${uniqueEvents.length} events · ${relationships.length} relationships${all.length === 0 ? " · No case data supplied" : ""}`;
 }
 
-window.renderPegboard = renderBoard;
-window.clearPegboard = () => {
+export function clearPegboard() {
   activeData = null;
   nodeLayer.replaceChildren();
   svg.replaceChildren();
   status.textContent = "No current extraction is shown.";
-};
+}
 
-if (document.querySelector(".board-page")) renderBoard(sample);
+if (document.querySelector(".board-page")) renderPegboard(sample);
 window.addEventListener("resize", () => {
   if (activeData) drawConnections(Array.isArray(activeData.relationships) ? activeData.relationships : []);
 });
-})();

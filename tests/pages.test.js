@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 test("workspace opens without a login redirect and uses the Auth emulator only on the Hosting emulator port", () => {
-  const bootstrap = readFileSync("public/bootstrap.js", "utf8");
-  assert.doesNotMatch(bootstrap, /getLoginRedirect|location\.replace/);
+  const app = readFileSync("public/app.js", "utf8");
+  assert.doesNotMatch(app, /location\.(replace|assign|href\s*=)/);
   const auth = readFileSync("public/firebase-auth.js", "utf8");
   assert.match(auth, /\["localhost", "127\.0\.0\.1"\]\.includes\(location\.hostname\) && location\.port === "5000"\)\s*\{\s*connectAuthEmulator/);
 });
@@ -17,7 +17,7 @@ test("the public landing page links to the app and sample board", () => {
 });
 
 test("Gemini uses Firebase AI Logic with App Check and no API key in browser code", () => {
-  const provider = readFileSync("public/firebase-ai-provider.js", "utf8");
+  const provider = readFileSync("public/gemini-provider.js", "utf8");
   assert.match(provider, /getAI\(app, \{ backend: new GoogleAIBackend\(\)/);
   assert.match(provider, /initializeAppCheck\(app,/);
   assert.match(provider, /GEMINI_MODELS = \["gemini-3\.5-flash-lite"\]/);

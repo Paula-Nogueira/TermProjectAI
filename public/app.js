@@ -1,6 +1,24 @@
+import { validateExtraction } from "./validation.js";
+import { renderPegboard, clearPegboard } from "./board.js";
+import { ollamaProvider } from "./ollama-provider.js";
+
 const MAX_TRANSCRIPT_LENGTH = 50_000;
-const providers = window.ExtractionProviders;
-const { validateExtraction } = window.ExtractionValidation;
+
+// The Firebase modules load from Google's CDN. If that fails (offline, blocked),
+// keep the page usable with Ollama and explain what is missing.
+const auth = await import("./firebase-auth.js").catch((error) => ({
+  async getCurrentUser() { throw error; },
+}));
+const geminiProvider = await import("./gemini-provider.js")
+  .then((module) => module.geminiProvider)
+  .catch((error) => ({
+    id: "gemini",
+    label: "Gemini (Firebase AI Logic)",
+    connectionHelp: "Could not initialize Firebase AI Logic. Check the browser console and Firebase setup.",
+    async listModels() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
+    async generate() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
+  }));
+const providers = { gemini: geminiProvider, ollama: ollamaProvider };
 
 const form = document.querySelector("#transcript-form");
 const transcriptInput = document.querySelector("#transcript");
@@ -57,7 +75,7 @@ function extractionPrompt(transcript) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   boardSection.hidden = true;
-  window.clearPegboard();
+  clearPegboard();
   copyButton.disabled = true;
   showResult("No validated extraction is available for the current submission.");
   const transcript = transcriptInput.value.trim();
@@ -76,7 +94,7 @@ form.addEventListener("submit", async (event) => {
   }
 
   try {
-    const user = await window.FirebaseAuth?.getCurrentUser();
+    const user = await auth.getCurrentUser();
     if (!user) {
       status.textContent = "Sign in before submitting a transcript.";
       document.querySelector("#auth-email").focus();
@@ -106,7 +124,7 @@ form.addEventListener("submit", async (event) => {
     }
 
     showResult(JSON.stringify(extraction, null, 2));
-    window.renderPegboard(extraction);
+    renderPegboard(extraction);
     boardSection.hidden = false;
     status.textContent = "Extraction complete. The JSON passed validation in this page.";
     copyButton.disabled = false;
@@ -155,5 +173,5 @@ if (providerSelect.options.length > 0) {
   providerSelect.add(new Option("No providers configured", ""));
   providerSelect.disabled = true;
   refreshButton.disabled = true;
-  status.textContent = "No AI providers are configured in providers.js.";
+  status.textContent = "No AI providers are configured.";
 }

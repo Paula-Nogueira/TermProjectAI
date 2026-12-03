@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { friendlyGeminiError } from "../public/gemini-errors.mjs";
+import { friendlyGeminiError } from "../public/gemini-errors.js";
 
 const aiError = (status, message = "") => ({ code: "fetch-error", message, customErrorData: { status } });
 
