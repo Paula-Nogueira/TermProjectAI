@@ -15,11 +15,25 @@ window.ExtractionProviders = {
         : [];
     },
 
+    // Ollama's default context window is small and it silently drops text that
+    // does not fit (including the instructions). Size it to the prompt plus
+    // room for the answer, in steps, without using more memory than needed.
+    contextSize(prompt) {
+      const needed = Math.ceil(prompt.length / 3) + 4096;
+      return [8192, 16384, 32768].find((size) => size >= needed) || 32768;
+    },
+
     async generate({ model, prompt }) {
       const response = await fetch("http://localhost:11434/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model, prompt, stream: false, format: "json", options: { temperature: 0 } }),
+        body: JSON.stringify({
+          model,
+          prompt,
+          stream: false,
+          format: "json",
+          options: { temperature: 0, num_ctx: this.contextSize(prompt) },
+        }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || `Ollama returned HTTP ${response.status}.`);
