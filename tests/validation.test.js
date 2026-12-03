@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validateExtraction } from "../public/validation.js";
 
-const fixture = JSON.parse(readFileSync("fixtures/sample-extraction.json", "utf8"));
+const fixture = JSON.parse(readFileSync("public/sample-extraction.json", "utf8"));
 const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) => item.evidence), ...fixture.events.flatMap((item) => item.evidence), ...fixture.relationships.flatMap((item) => item.evidence)]
   .map((item) => item.excerpt).join("\n");
 

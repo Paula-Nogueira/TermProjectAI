@@ -1,6 +1,6 @@
 # Simple extraction data shape
 
-This file documents the first small, source-linked JSON shape for transcript extraction and the pegboard. The sample is fictional and lives at [`fixtures/sample-extraction.json`](fixtures/sample-extraction.json).
+This file documents the first small, source-linked JSON shape for transcript extraction and the pegboard. The sample is fictional and lives at [`public/sample-extraction.json`](../public/sample-extraction.json) (served by the site, so the sample board and the tests use the same file).
 
 ```json
 {

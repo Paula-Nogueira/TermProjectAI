@@ -1,31 +1,5 @@
 import { prepareBoardData } from "./board-data.js";
 
-// Fictional fixture matching fixtures/sample-extraction.json. Keeping it here
-// lets the board open directly from disk without requiring a local web server.
-const sample = {
-  sources: [{ id: "transcript-1", type: "transcript" }],
-  case: {
-    id: "case-1",
-    description: "A fictional podcast discusses a missing brass survey token from the fictional Alderwick Museum.",
-    evidence: [{ sourceId: "transcript-1", excerpt: "Tonight, we're looking at the missing brass survey token from the fictional Alderwick Museum archive." }]
-  },
-  people: [
-    { id: "person-mara-vale", description: "Mara Vale is identified as the archive volunteer on duty that evening.", evidence: [{ sourceId: "transcript-1", excerpt: "Volunteer Mara Vale was closing the archive room that Thursday." }] },
-    { id: "person-eli-rowan", description: "Eli Rowan is described as a visitor who asked to see the survey collection.", evidence: [{ sourceId: "transcript-1", excerpt: "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon." }] }
-  ],
-  events: [
-    { id: "event-closing", description: "Mara Vale was closing the archive room on Thursday.", evidence: [{ sourceId: "transcript-1", excerpt: "Volunteer Mara Vale was closing the archive room that Thursday." }] },
-    { id: "event-token-missing", description: "The token was noticed missing during Friday's inventory.", evidence: [{ sourceId: "transcript-1", excerpt: "The token was noticed missing during Friday's inventory." }] },
-    { id: "event-open-window", description: "A staff member thought a side window might have been left open; this was not confirmed.", uncertain: true, evidence: [{ sourceId: "transcript-1", excerpt: "One staff member thought the side window might have been left open, though no one could confirm it." }] }
-  ],
-  relationships: [
-    { id: "rel-mara-closing", from: "person-mara-vale", to: "event-closing", label: "was closing", evidence: [{ sourceId: "transcript-1", excerpt: "Volunteer Mara Vale was closing the archive room that Thursday." }] },
-    { id: "rel-eli-collection", from: "person-eli-rowan", to: "case-1", label: "asked to see collection discussed in", evidence: [{ sourceId: "transcript-1", excerpt: "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon." }] },
-    { id: "rel-token-case", from: "event-token-missing", to: "case-1", label: "concerns", evidence: [{ sourceId: "transcript-1", excerpt: "The token was noticed missing during Friday's inventory." }] },
-    { id: "rel-window-case", from: "event-open-window", to: "case-1", label: "possible context for", uncertain: true, evidence: [{ sourceId: "transcript-1", excerpt: "One staff member thought the side window might have been left open, though no one could confirm it." }] }
-  ]
-};
-
 const canvas = document.querySelector("#board-canvas");
 const nodeLayer = document.querySelector("#board-nodes");
 const svg = document.querySelector("#connections");
@@ -141,7 +115,16 @@ export function clearPegboard() {
   status.textContent = "No current extraction is shown.";
 }
 
-if (document.querySelector(".board-page")) renderPegboard(sample);
+// The standalone sample page renders the fictional fixture.
+if (document.querySelector(".board-page")) {
+  fetch("sample-extraction.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(renderPegboard)
+    .catch((error) => { status.textContent = `The sample board could not be loaded (${error.message}).`; });
+}
 window.addEventListener("resize", () => {
   if (activeData) drawConnections(Array.isArray(activeData.relationships) ? activeData.relationships : []);
 });
