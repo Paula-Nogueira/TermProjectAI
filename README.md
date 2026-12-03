@@ -38,7 +38,7 @@ In the [Firebase Console](https://console.firebase.google.com/) for the project:
 
 1. Start the local web server: `npm.cmd run dev` (Windows) or `npm run dev`, then open `http://localhost:4173/app.html`.
 2. **Gemini:** the first time, open the browser console (F12). Firebase prints an **App Check debug token**. Register it in Firebase Console → App Check → Apps → *Manage debug tokens*. Keep it private. After that, Gemini works from localhost.
-3. Sign in (or create an account) in the Account panel. Local runs use the real Firebase Authentication.
+3. Sign in (or create an account) with **Sign in** at the top of the page. Local runs use the real Firebase Authentication.
 4. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and the read-only pegboard appear on the page.
 
 **Ollama:** install [Ollama](https://ollama.com/download), start it, and download a model, for example `ollama pull llama3.2`. From `localhost`, Ollama accepts requests by default. To use Ollama from the hosted site, each visitor runs Ollama on their own computer and sets `OLLAMA_ORIGINS` to the site's exact origin (shown in the page), then restarts Ollama ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama)). Grant local-network access if the browser asks. Do not expose Ollama on a public network.
