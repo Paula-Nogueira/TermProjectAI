@@ -13,70 +13,76 @@ Evidence inspection (selecting a card or relationship to view its source excerpt
 
 Firebase Authentication is required in the first version. Audio transcription, saved investigations, sharing, and editing or dragging the board are out of scope; authentication does not add investigation persistence.
 
-## Local development
+## How it works (free plan)
 
-The app offers local [Ollama](https://ollama.com/download), Gemini, and Hugging Face Inference Providers. Cloud provider requests go through authenticated Firebase callable functions; provider credentials are stored as server-side secrets. Ollama is a local development option that calls the user's own Ollama service directly.
+Everything runs on Firebase's no-cost **Spark** plan; there is no server to deploy.
 
-For Ollama, install and start it, then download a model in PowerShell, for example: `ollama pull llama3.2`. Ollama can also be selected from the Firebase-hosted site: each visitor must run Ollama on their own computer. Set `OLLAMA_ORIGINS` on that computer to allow the exact site origin shown in the provider help (for example, the project's `https://<project-id>.web.app` origin), then restart Ollama. Grant local-network access if the browser prompts. Do not expose Ollama on a public network; only allow the hosted app's origin. See the official [Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama) for origin configuration.
+| Piece | What it does |
+|---|---|
+| Firebase Hosting | Serves the static pages in `public/`. |
+| Firebase Authentication | Email/password accounts; the page asks users to sign in before extracting. |
+| Gemini via Firebase AI Logic | The page calls `gemini-3.5-flash-lite` through Firebase, which keeps the Gemini API key. App Check (reCAPTCHA Enterprise) limits access to this site. |
+| Ollama (optional) | A model running on the user's own computer. No internet, quotas, or keys; a good backup for demos. |
 
-To run the app, start its local web server with `npm.cmd run dev` and open `http://localhost:4173`. The workspace at `/app.html` can be opened before signing in so provider model lists can load; sign in from the account panel before submitting a transcript. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and corresponding read-only pegboard appear on the page. Firebase Hosting serves files from `public/`.
+The `functions/` folder (server-side Gemini and Hugging Face endpoints) is **not deployed**, because Cloud Functions need the paid Blaze plan. See [`functions/README.md`](functions/README.md) for how to bring it back.
 
-### Firebase Authentication
+## One-time Firebase setup
 
-The account panel uses the Firebase web app settings in `public/firebase-config.json`. In Firebase Console, enable **Authentication → Sign-in method → Email/Password** for the project. The app supports account creation, sign-in, password reset, and sign-out. The browser checks that a user is signed in before starting a transcript submission.
+In the [Firebase Console](https://console.firebase.google.com/) for the project:
 
-The static HTML, JavaScript, sample board, and fixture are public. Authentication is enforced on cloud extraction and Hugging Face model-list requests, not on downloading those static files or listing Gemini models. Gemini model listing still requires App Check. Local Ollama calls also run directly from the browser to the user's own machine.
+1. **Authentication → Sign-in method:** enable **Email/Password**.
+2. **AI Logic:** get started with the **Gemini Developer API** (no billing needed).
+3. **App Check:** register the web app with the **reCAPTCHA Enterprise** provider. The public site key is already in `public/firebase-config.json`; in Google Cloud, add the hosting domains (`<project-id>.web.app` and `<project-id>.firebaseapp.com`) to that key's allowed domains.
 
-To use the Firebase Authentication and Functions emulators on localhost, start them together with Hosting as described below, then open `http://127.0.0.1:5000/app.html`. Local pages served from `localhost` or `127.0.0.1` connect to the Auth and Functions emulators automatically; deployed pages use the configured Firebase project.
+## Run locally
 
-Before testing signed-in provider calls against the Functions emulator, copy `functions/.secret.local.example` to `functions/.secret.local` and enter local provider tokens. This local secrets file is git-ignored.
+1. Start the local web server: `npm.cmd run dev` (Windows) or `npm run dev`, then open `http://localhost:4173/app.html`.
+2. **Gemini:** the first time, open the browser console (F12). Firebase prints an **App Check debug token**. Register it in Firebase Console → App Check → Apps → *Manage debug tokens*. Keep it private. After that, Gemini works from localhost.
+3. Sign in (or create an account) in the Account panel. Local runs use the real Firebase Authentication.
+4. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and the read-only pegboard appear on the page.
 
-### Firebase Hosting
+**Ollama:** install [Ollama](https://ollama.com/download), start it, and download a model, for example `ollama pull llama3.2`. From `localhost`, Ollama accepts requests by default. To use Ollama from the hosted site, each visitor runs Ollama on their own computer and sets `OLLAMA_ORIGINS` to the site's exact origin (shown in the page), then restarts Ollama ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama)). Grant local-network access if the browser asks. Do not expose Ollama on a public network.
 
-The Hosting, Auth, and Functions emulators use ports 5000, 9099, and 5001. Start them with `npx.cmd firebase-tools@latest emulators:start --only hosting,auth,functions`; open `http://127.0.0.1:5000` for the landing page. Firebase CLI commands in this project should use `npx.cmd firebase-tools@latest` so the CLI version is available without a global install. The main workspace is `/app.html`; it is a separate static page, so no SPA fallback rewrite is configured.
+To view the fictional fixture as a pegboard without any AI provider, open `board.html`, or follow **Explore the fictional sample pegboard** from the home page.
 
-The Gemini extraction and Hugging Face callable functions rely on Firebase's callable protocol to verify Firebase Auth ID tokens and populate the authenticated user context; those handlers reject requests without that context. The Gemini model-list callable is available without sign-in so the model menu can load before authentication. App Check is enforced in deployed functions and skipped by local emulators. Do not treat client-side redirects as protection for static files. See [Server-side authorization and provider secrets](#server-side-authorization-and-provider-secrets) for configuration and deployment.
+### Firebase emulators (optional)
 
-### Configure cloud extraction providers
+To test sign-in with throwaway emulator accounts instead of real ones, run `npx.cmd firebase-tools@latest emulators:start --only hosting,auth` and open `http://127.0.0.1:5000/app.html`. Pages served from the Hosting emulator (port 5000) use the Auth emulator (port 9099); Gemini still calls the real Firebase AI Logic. Manual checks are described in [`tests/firebase-auth-emulator-smoke-test.md`](tests/firebase-auth-emulator-smoke-test.md).
 
-1. Use a Firebase project on the Blaze plan to deploy Cloud Functions. Configure a budget alert and review Cloud Functions and model-provider pricing before production use.
-2. Create a Google Gemini API key and store it in Firebase Secret Manager with `npx.cmd firebase-tools@latest functions:secrets:set GEMINI_API_KEY`. Create a fine-grained Hugging Face token with inference-provider access and store it with `npx.cmd firebase-tools@latest functions:secrets:set HF_TOKEN`. Do not put either secret in the browser config or source control.
-3. Configure App Check for the registered web app. `public/firebase-config.json` contains the public reCAPTCHA Enterprise site key; add the deployed Hosting domain to that key's allowed domains. For local emulator checks, the debug token is printed in the browser console. Register it under Firebase Console > Security > App Check > Apps > Manage debug tokens and keep it private.
-4. Install function dependencies with `npm.cmd install --prefix functions`, then deploy the Functions with `npx.cmd firebase-tools@latest deploy --only functions`. Select Gemini or Hugging Face in the provider menu. Hugging Face model choices are loaded from its authenticated model-list endpoint; availability, limits, and pricing vary by model/provider.
+## Deploy
 
-The Gemini model allowlist is in `functions/src/extraction.js`. The Hugging Face token is used only by the server to list models and run inference. Both functions validate model output against the transcript evidence rules before returning it to the browser.
+```powershell
+npx.cmd firebase-tools@latest deploy --only hosting
+```
 
-To view the fictional fixture as a pegboard without starting Ollama, open `board.html` in your browser, or follow **Explore the fictional sample pegboard** from the home page. Both boards are fixed and read-only; scroll horizontally on narrow screens to inspect all three columns.
+This publishes `public/` to `https://<project-id>.web.app`. After deploying, hard-refresh the page (Ctrl+F5) so the browser does not keep old files.
+
+## Limits and trade-offs of the free setup
+
+- **Gemini free tier:** requests per minute and per day are limited per project (daily limits reset at midnight Pacific time). When a limit is hit, or Gemini is overloaded, the page says so; wait and retry, or switch to Ollama.
+- **Sign-in is checked in the page, not on a server.** Without Cloud Functions, nothing server-side verifies the Firebase ID token before Gemini is called; App Check is what stops other sites and scripts from using the project's Gemini access. This is a deliberate trade-off for the free plan (Session 5 of the plan assumed a server).
+- **Hugging Face** needs either a server to hold the token (Blaze) or users pasting their own token; it is not offered in the page for now. Free Hugging Face accounts get only a small monthly inference credit.
+- Transcript text is sent to Google (Gemini) or stays on the user's computer (Ollama).
 
 ## Run the tests
 
-The project uses Node.js's built-in test runner; no test framework or package installation is needed. From the project root, run the full suite:
+The project uses Node.js's built-in test runner; no packages are needed. From the project root:
 
 ```powershell
 node --test
 ```
 
-This runs the auth-routing and landing page checks, board-data tests, extraction validation, and server-side extraction handler tests. It covers unauthenticated request rejection, supported model checks, provider failures, safe post-login destinations, board relationship endpoints, duplicate IDs, verbatim evidence excerpts, timestamp order, and empty/partial board data. The equivalent package command is `npm.cmd test`. Last verified on 2026-12-02: all 28 tests passed with `node --test`.
+The equivalent package command is `npm.cmd test`. The suite covers auth routing and the landing page, Gemini error messages, the Ollama request, board data, extraction validation (including lenient excerpt matching), and the parked server-side handlers. Last verified on 2026-12-03: all tests passed with `node --test`.
 
-To run the same suite while the Firebase Hosting, Auth, and Functions emulators are active, use:
+To run it while the Hosting and Auth emulators are active:
 
 ```powershell
-npx.cmd firebase-tools@latest emulators:exec --only hosting,auth,functions "node --test"
+npx.cmd firebase-tools@latest emulators:exec --only hosting,auth "node --test"
 ```
-
-The Firebase CLI version check is `npx.cmd firebase-tools@latest --version`. To leave the emulators running for manual checks instead, run `npx.cmd firebase-tools@latest emulators:start --only hosting,auth,functions`, visit `http://127.0.0.1:5000`, and open the workspace at `http://127.0.0.1:5000/app.html`. Manual auth checks are described in [`tests/firebase-auth-emulator-smoke-test.md`](tests/firebase-auth-emulator-smoke-test.md).
-
-Cloud model requests go through Firebase Functions, which validate the signed-in user and App Check before sending transcript text to Gemini or Hugging Face. With Ollama, transcript text goes directly from the browser to the user's local Ollama service. With Gemini, transcript text is sent to Google's Gemini API; with Hugging Face, it is sent to Hugging Face's router and the selected inference provider.
 
 ### Adding another model provider
 
-The provider adapters share `listModels()` and `generate()`; [`app.js`](public/app.js) handles the transcript form and validates output again for display. Ollama is registered in [`providers.js`](public/providers.js); Gemini and Hugging Face are registered by [`firebase-ai-provider.js`](public/firebase-ai-provider.js). Hugging Face uses the OpenAI-compatible chat completions and model-listing endpoints; availability, routing, limits, and pricing depend on the selected model/provider. Its access token stays on the server. See [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index) for current details.
-
-### Server-side authorization and provider secrets
-
-Firebase callable functions automatically validate the Firebase Auth ID token and attach the verified user context. The extraction handlers reject a missing user context, cap transcript size, allow only configured Gemini models or currently listed Hugging Face models, and validate evidence in the response. Deployed callables enforce App Check; local emulators skip it so local tests do not require a registered debug token. Gemini model listing does not require authentication and keeps the provider API key server-side. Provider tokens are bound only to the functions that need them. The current endpoint limits maximum instances, but does not implement per-user request quotas; add durable rate limiting before exposing it broadly.
-
-Local Ollama extraction requires Ollama to be installed and running. Gemini and Hugging Face extraction require the Functions deployment and corresponding secrets. The sample pegboard works without any provider. Evidence inspection remains tracked in [`plan/README.md`](plan/README.md).
+Provider adapters share `listModels()` and `generate()`; [`app.js`](public/app.js) handles the transcript form and validates output before display. Ollama is registered in [`providers.js`](public/providers.js); Gemini in [`firebase-ai-provider.js`](public/firebase-ai-provider.js). Never put a provider's secret API key in browser code.
 
 ## Product guardrails
 

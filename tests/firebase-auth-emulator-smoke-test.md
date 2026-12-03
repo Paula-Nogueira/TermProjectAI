@@ -3,6 +3,8 @@
 **Previous emulator run:** 2026-11-26  
 **Previous result:** Passed
 
+> **Note (2026-12-03):** Cloud Functions are no longer part of the free-plan setup. Use `--only hosting,auth` for current runs; the Functions details below record the earlier run.
+
 ## Setup
 
 The root `firebase.json` configures Hosting on port `5000`, Authentication on port `9099`, Functions on port `5001`, and the Emulator UI on port `4000`.
