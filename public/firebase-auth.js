@@ -8,7 +8,6 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getPostLoginDestination, isLoginPath } from "./auth-routing.mjs";
 
 async function initializeFirebaseAuth() {
   const response = await fetch("firebase-config.json");
@@ -53,7 +52,6 @@ form?.addEventListener("submit", async (event) => {
     const auth = await authReady;
     if (action === "signup") await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
     else await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-    if (isLoginPath(location.pathname)) navigateAfterSignIn();
   } catch (error) {
     if (authStatus) authStatus.textContent = friendlyAuthError(error);
   }
@@ -80,20 +78,13 @@ signoutButton?.addEventListener("click", async () => {
 });
 
 authReady.then((auth) => onAuthStateChanged(auth, (user) => {
-  window.firebaseCurrentUser = user;
   const signedIn = Boolean(user);
   if (authStatus) authStatus.textContent = signedIn ? `Signed in as ${user.email}.` : "Sign in to continue.";
   if (signoutButton) signoutButton.hidden = !signedIn;
   form?.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
-  document.dispatchEvent(new CustomEvent("firebase-auth-state", { detail: { user } }));
-  if (isLoginPath(location.pathname) && signedIn) navigateAfterSignIn();
 })).catch((error) => {
   if (authStatus) authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;
 });
-
-function navigateAfterSignIn() {
-  location.replace(getPostLoginDestination(location.search));
-}
 
 function friendlyAuthError(error) {
   const messages = {
