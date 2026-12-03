@@ -1,5 +1,5 @@
-// Turns Firebase AI Logic errors into messages a user can act on.
-// Kept free of browser APIs so it can be tested with `node --test`.
+// Reads Gemini replies and turns Firebase AI Logic errors into messages a
+// user can act on. Kept free of browser APIs so it can be tested.
 export function friendlyGeminiError(error, { isLocalDevelopment = false } = {}) {
   const status = Number(error?.customErrorData?.status) || 0;
   const text = `${error?.code || ""} ${error?.message || ""}`.toLowerCase();
@@ -21,4 +21,18 @@ export function friendlyGeminiError(error, { isLocalDevelopment = false } = {}) 
     return "This Gemini model is not available to the project. Choose another model.";
   }
   return `Gemini could not complete the extraction. ${error?.message || ""}`.trim();
+}
+
+// Returns the text of a Gemini response, or throws a readable error when the
+// answer was cut off, stopped early, or blocked.
+export function readGeminiText(response, { isLocalDevelopment = false } = {}) {
+  const finishReason = response?.candidates?.[0]?.finishReason;
+  if (finishReason === "MAX_TOKENS") {
+    throw new Error("Gemini's answer was cut off because it was too long. Try a shorter transcript.");
+  }
+  if (finishReason && !["STOP", "FINISH_REASON_UNSPECIFIED"].includes(finishReason)) {
+    throw new Error(`Gemini stopped before finishing (${finishReason}). Try again or use a different transcript.`);
+  }
+  try { return response.text(); }
+  catch (error) { throw new Error(friendlyGeminiError(error, { isLocalDevelopment })); }
 }

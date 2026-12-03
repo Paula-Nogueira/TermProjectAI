@@ -4,7 +4,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 
-export const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(location.hostname);
+import { isLocalHost } from "./environment.js";
+
+export const isLocalDevelopment = isLocalHost(location.hostname);
 
 async function startFirebase() {
   const response = await fetch("firebase-config.json");

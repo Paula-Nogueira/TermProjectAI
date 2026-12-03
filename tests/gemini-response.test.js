@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { friendlyGeminiError } from "../public/gemini-errors.js";
+import { friendlyGeminiError, readGeminiText } from "../public/gemini-response.js";
 
 const aiError = (status, message = "") => ({ code: "fetch-error", message, customErrorData: { status } });
 
@@ -40,4 +40,18 @@ test("does not label a rejected request setting as a missing model", () => {
   const message = friendlyGeminiError({ customErrorData: { status: 400 }, message: "[400 Bad Request] maxOutputTokens value is not supported" });
   assert.doesNotMatch(message, /not available/);
   assert.match(message, /maxOutputTokens/);
+});
+
+const reply = (finishReason, text = "{}") => ({ candidates: [{ finishReason }], text: () => text });
+
+test("returns the text of a finished Gemini reply", () => {
+  assert.equal(readGeminiText(reply("STOP", '{"ok":true}')), '{"ok":true}');
+  assert.equal(readGeminiText(reply(undefined, "{}")), "{}");
+});
+
+test("reports cut-off, stopped, and blocked replies clearly", () => {
+  assert.throws(() => readGeminiText(reply("MAX_TOKENS")), /cut off because it was too long/);
+  assert.throws(() => readGeminiText(reply("SAFETY")), /stopped before finishing \(SAFETY\)/);
+  const blocked = { candidates: [], text: () => { throw Object.assign(new Error("Response was blocked"), { code: "response-error" }); } };
+  assert.throws(() => readGeminiText(blocked), /Gemini could not complete the extraction\. Response was blocked/);
 });

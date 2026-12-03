@@ -7,14 +7,12 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { firebaseReady, isLocalDevelopment } from "./firebase-app.js";
+import { firebaseReady } from "./firebase-app.js";
+import { usesAuthEmulator } from "./environment.js";
 
 const authReady = firebaseReady.then((app) => {
   const auth = getAuth(app);
-  // Use the Auth emulator only when the page is served by the Firebase Hosting
-  // emulator (port 5000). `npm run dev` (port 4173) uses the real, free
-  // Firebase Authentication, so it works without starting any emulator.
-  if (isLocalDevelopment && location.port === "5000") {
+  if (usesAuthEmulator(location)) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   }
   return auth;

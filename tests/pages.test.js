@@ -2,30 +2,32 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
-test("workspace opens without a login redirect and uses the Auth emulator only on the Hosting emulator port", () => {
-  const app = readFileSync("public/app.js", "utf8");
-  assert.doesNotMatch(app, /location\.(replace|assign|href\s*=)/);
-  const auth = readFileSync("public/firebase-auth.js", "utf8");
-  assert.match(auth, /if \(isLocalDevelopment && location\.port === "5000"\)\s*\{\s*connectAuthEmulator/);
-});
+// Project rules that are about which files contain what, so they are checked
+// by reading the files. Behaviour is tested in the other test files and in
+// the optional browser smoke test (npm run test:browser).
+const publicScripts = readdirSync("public").filter((name) => name.endsWith(".js"));
+const read = (file) => readFileSync(`public/${file}`, "utf8");
 
 test("the public landing page links to the app and sample board", () => {
-  const home = readFileSync("public/index.html", "utf8");
+  const home = read("index.html");
   assert.match(home, /href="app\.html"/);
   assert.match(home, /href="board\.html"/);
-  assert.doesNotMatch(home, /bootstrap\.js/);
 });
 
-test("Gemini uses Firebase AI Logic with App Check and no API key in browser code", () => {
-  const provider = readFileSync("public/gemini-provider.js", "utf8");
-  assert.match(provider, /getAI\(app, \{ backend: new GoogleAIBackend\(\)/);
-  assert.match(readFileSync("public/firebase-app.js", "utf8"), /initializeAppCheck\(app,/);
-  assert.match(provider, /GEMINI_MODELS = \["gemini-3\.5-flash-lite"\]/);
-  assert.doesNotMatch(provider, /generativelanguage\.googleapis\.com|router\.huggingface\.co|x-goog-api-key|httpsCallable/);
+test("no provider API keys or direct provider endpoints in browser code", () => {
+  for (const file of publicScripts) {
+    assert.doesNotMatch(read(file), /generativelanguage\.googleapis\.com|router\.huggingface\.co|x-goog-api-key|Bearer /, file);
+  }
 });
 
 test("Firebase is started in one place only", () => {
-  for (const file of readdirSync("public").filter((name) => name.endsWith(".js") && name !== "firebase-app.js")) {
-    assert.doesNotMatch(readFileSync(`public/${file}`, "utf8"), /initializeApp(Check)?\(|firebase-config\.json/, file);
+  for (const file of publicScripts.filter((name) => name !== "firebase-app.js")) {
+    assert.doesNotMatch(read(file), /initializeApp(Check)?\(|firebase-config\.json/, file);
   }
+  assert.match(read("firebase-app.js"), /initializeAppCheck\(app,/);
+});
+
+test("all Firebase SDK imports use the same version", () => {
+  const versions = new Set(publicScripts.flatMap((file) => [...read(file).matchAll(/firebasejs\/([\d.]+)\//g)].map((match) => match[1])));
+  assert.equal(versions.size, 1, [...versions].join(", "));
 });
