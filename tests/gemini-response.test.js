@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { friendlyGeminiError, readGeminiText } from "../public/gemini-response.js";
+import { friendlyGeminiError, readGeminiText, readGeminiUsage } from "../public/gemini-response.js";
 
 const aiError = (status, message = "") => ({ code: "fetch-error", message, customErrorData: { status } });
 
@@ -54,4 +54,10 @@ test("reports cut-off, stopped, and blocked replies clearly", () => {
   assert.throws(() => readGeminiText(reply("SAFETY")), /stopped before finishing \(SAFETY\)/);
   const blocked = { candidates: [], text: () => { throw Object.assign(new Error("Response was blocked"), { code: "response-error" }); } };
   assert.throws(() => readGeminiText(blocked), /Gemini could not complete the extraction\. Response was blocked/);
+});
+
+test("reads token usage, counting thinking tokens as output", () => {
+  assert.deepEqual(readGeminiUsage({ usageMetadata: { promptTokenCount: 9000, candidatesTokenCount: 700, thoughtsTokenCount: 300 } }), { input: 9000, output: 1000 });
+  assert.deepEqual(readGeminiUsage({ usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 2 } }), { input: 10, output: 2 });
+  assert.equal(readGeminiUsage({}), null);
 });

@@ -2,7 +2,7 @@
 // no-cost Spark plan: Firebase keeps the Gemini API key, so no server or secret
 // is needed here. App Check (reCAPTCHA Enterprise) is what limits access.
 import { getAI, GoogleAIBackend, getGenerativeModel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
-import { friendlyGeminiError, readGeminiText } from "./gemini-response.js";
+import { friendlyGeminiError, readGeminiText, readGeminiUsage } from "./gemini-response.js";
 import { firebaseReady, isLocalDevelopment } from "./firebase-app.js";
 
 export const GEMINI_MODELS = ["gemini-3.5-flash-lite"];
@@ -20,13 +20,15 @@ export const geminiProvider = {
     return [...GEMINI_MODELS];
   },
 
-  async generate({ model, prompt }) {
+  async generate({ model, prompt, schema }) {
     const ai = await firebaseAIReady;
     if (!GEMINI_MODELS.includes(model)) throw new Error("Choose a supported Gemini model.");
     const generativeModel = getGenerativeModel(ai, {
       model,
       generationConfig: {
         responseMimeType: "application/json",
+        // Gemini must answer in this JSON Schema's shape.
+        ...(schema ? { responseJsonSchema: schema } : {}),
         temperature: 0,
         // 8192 is accepted by every Gemini model. If a long transcript hits
         // it, the page reports that the answer was cut off.
@@ -36,6 +38,7 @@ export const geminiProvider = {
     let result;
     try { result = await generativeModel.generateContent(prompt); }
     catch (error) { throw new Error(friendlyGeminiError(error, { isLocalDevelopment })); }
-    return readGeminiText(result.response, { isLocalDevelopment });
+    const text = readGeminiText(result.response, { isLocalDevelopment });
+    return { text, usage: readGeminiUsage(result.response) };
   },
 };

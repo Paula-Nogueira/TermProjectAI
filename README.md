@@ -88,6 +88,7 @@ public/                 Everything the site serves (Firebase Hosting root)
   board-data.js         Cleans extraction data before drawing the board
   sample-extraction.json  Fictional sample (also used by the tests)
   extraction-prompt.js  The instructions sent to the model + transcript limit
+  extraction-format.js  Compact answer format (JSON Schema) and its expansion
   validation.js         Checks model output against the data contract
   ollama-provider.js    Ollama on the user's computer
   gemini-provider.js    Gemini through Firebase AI Logic
@@ -107,7 +108,7 @@ Every JavaScript file is an ES module and imports what it uses; there is no buil
 
 ### Adding another model provider
 
-Create a module that exports an object with `id`, `label`, `connectionHelp`, `listModels()`, and `generate({ model, prompt, transcript })`, like [`ollama-provider.js`](public/ollama-provider.js), and add it to `providers` in [`app.js`](public/app.js). Never put a provider's secret API key in browser code.
+Create a module that exports an object with `id`, `label`, `connectionHelp`, `listModels()`, and `generate({ model, prompt, schema })` returning `{ text, usage }`, like [`ollama-provider.js`](public/ollama-provider.js), and add it to `providers` in [`app.js`](public/app.js). Never put a provider's secret API key in browser code.
 
 ## Product guardrails
 

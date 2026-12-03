@@ -23,6 +23,17 @@ export function friendlyGeminiError(error, { isLocalDevelopment = false } = {}) 
   return `Gemini could not complete the extraction. ${error?.message || ""}`.trim();
 }
 
+// Token counts reported by Gemini, or null. Thinking tokens are billed and
+// limited like output tokens, so they are counted with the output.
+export function readGeminiUsage(response) {
+  const usage = response?.usageMetadata;
+  if (!usage || !Number.isInteger(usage.promptTokenCount)) return null;
+  return {
+    input: usage.promptTokenCount,
+    output: (usage.candidatesTokenCount || 0) + (usage.thoughtsTokenCount || 0),
+  };
+}
+
 // Returns the text of a Gemini response, or throws a readable error when the
 // answer was cut off, stopped early, or blocked.
 export function readGeminiText(response, { isLocalDevelopment = false } = {}) {

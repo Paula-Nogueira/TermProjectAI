@@ -1,6 +1,8 @@
 // Ollama running on the user's own computer. Every provider exposes the same
 // shape (id, label, connectionHelp, listModels, generate) so app.js can treat
-// them alike. Never put a cloud provider's secret key in browser code.
+// them alike: generate({ model, prompt, schema }) resolves to
+// { text, usage: { input, output } | null }. Never put a cloud provider's
+// secret key in browser code.
 export const ollamaProvider = {
   id: "ollama",
   label: "Ollama on this computer (local)",
@@ -23,7 +25,7 @@ export const ollamaProvider = {
     return [8192, 16384, 32768].find((size) => size >= needed) || 32768;
   },
 
-  async generate({ model, prompt }) {
+  async generate({ model, prompt, schema }) {
     const response = await fetch("http://localhost:11434/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -31,13 +33,17 @@ export const ollamaProvider = {
         model,
         prompt,
         stream: false,
-        format: "json",
+        // A JSON Schema here makes Ollama answer in exactly that shape.
+        format: schema || "json",
         options: { temperature: 0, num_ctx: this.contextSize(prompt) },
       }),
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Ollama returned HTTP ${response.status}.`);
     if (typeof data.response !== "string") throw new Error("Ollama returned an empty response. Try again.");
-    return data.response;
+    const usage = Number.isInteger(data.prompt_eval_count) && Number.isInteger(data.eval_count)
+      ? { input: data.prompt_eval_count, output: data.eval_count }
+      : null;
+    return { text: data.response, usage };
   },
 };
