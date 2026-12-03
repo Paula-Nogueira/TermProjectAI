@@ -1,4 +1,3 @@
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth,
   connectAuthEmulator,
@@ -8,27 +7,18 @@ import {
   signOut,
   onAuthStateChanged,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { firebaseReady, isLocalDevelopment } from "./firebase-app.js";
 
-async function initializeFirebaseAuth() {
-  const response = await fetch("firebase-config.json");
-  if (!response.ok) throw new Error(`Could not load firebase-config.json (HTTP ${response.status}).`);
-  const firebaseConfig = await response.json();
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
-    throw new Error("firebase-config.json is missing apiKey, projectId, or appId.");
-  }
-
-  const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
+const authReady = firebaseReady.then((app) => {
   const auth = getAuth(app);
   // Use the Auth emulator only when the page is served by the Firebase Hosting
   // emulator (port 5000). `npm run dev` (port 4173) uses the real, free
   // Firebase Authentication, so it works without starting any emulator.
-  if (["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "5000") {
+  if (isLocalDevelopment && location.port === "5000") {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   }
   return auth;
-}
-
-const authReady = initializeFirebaseAuth();
+});
 const form = document.querySelector("#auth-form");
 const emailInput = document.querySelector("#auth-email");
 const passwordInput = document.querySelector("#auth-password");

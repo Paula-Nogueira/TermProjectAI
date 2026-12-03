@@ -1,42 +1,14 @@
 // Gemini through Firebase AI Logic (Gemini Developer API). This works on the
 // no-cost Spark plan: Firebase keeps the Gemini API key, so no server or secret
 // is needed here. App Check (reCAPTCHA Enterprise) is what limits access.
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
 import { getAI, GoogleAIBackend, getGenerativeModel } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js";
 import { friendlyGeminiError as describeGeminiError } from "./gemini-errors.js";
+import { firebaseReady, isLocalDevelopment } from "./firebase-app.js";
 
 export const GEMINI_MODELS = ["gemini-3.5-flash-lite"];
-const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-async function initializeFirebaseAI() {
-  const response = await fetch("firebase-config.json");
-  if (!response.ok) throw new Error(`Could not load firebase-config.json (HTTP ${response.status}).`);
-  const firebaseConfig = await response.json();
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
-    throw new Error("firebase-config.json is missing apiKey, projectId, or appId.");
-  }
-
-  const siteKey = typeof firebaseConfig.recaptchaSiteKey === "string" ? firebaseConfig.recaptchaSiteKey.trim() : "";
-  if (!isLocalDevelopment && !siteKey) {
-    throw new Error("Add the registered reCAPTCHA Enterprise site key as recaptchaSiteKey in firebase-config.json before using Gemini.");
-  }
-
-  // On localhost, Firebase prints an App Check debug token in the browser
-  // console. Register it once in Firebase Console > App Check > Apps >
-  // Manage debug tokens, and keep it private.
-  if (isLocalDevelopment) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-
-  const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
-  initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(siteKey || "local-debug-site-key"),
-    isTokenAutoRefreshEnabled: true,
-  });
-
-  return getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true });
-}
-
-const firebaseAIReady = initializeFirebaseAI();
+const firebaseAIReady = firebaseReady.then((app) =>
+  getAI(app, { backend: new GoogleAIBackend(), useLimitedUseAppCheckTokens: true }));
 const friendlyGeminiError = (error) => describeGeminiError(error, { isLocalDevelopment });
 
 export const geminiProvider = {
