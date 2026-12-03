@@ -10,9 +10,6 @@
     "hosting": {
       "port": 5000
     },
-    "functions": {
-      "port": 5001
-    },
     "singleProjectMode": true
   },
   "hosting": {
@@ -22,8 +19,5 @@
       "**/.*",
       "**/node_modules/**"
     ]
-  },
-  "functions": {
-    "source": "functions"
   }
 }
