@@ -20,7 +20,10 @@ async function initializeFirebaseAuth() {
 
   const app = getApps().find((candidate) => candidate.name === "[DEFAULT]") || initializeApp(firebaseConfig);
   const auth = getAuth(app);
-  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+  // Use the Auth emulator only when the page is served by the Firebase Hosting
+  // emulator (port 5000). `npm run dev` (port 4173) uses the real, free
+  // Firebase Authentication, so it works without starting any emulator.
+  if (["localhost", "127.0.0.1"].includes(location.hostname) && location.port === "5000") {
     connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   }
   return auth;

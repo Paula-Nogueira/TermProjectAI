@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getPostLoginDestination, isLoginPath } from "../public/auth-routing.mjs";
 
-test("emulator-mode workspace URL can be opened without a login redirect", () => {
+test("workspace opens without a login redirect and uses the Auth emulator only on the Hosting emulator port", () => {
   const bootstrap = readFileSync("public/bootstrap.js", "utf8");
   assert.doesNotMatch(bootstrap, /getLoginRedirect|location\.replace/);
   const auth = readFileSync("public/firebase-auth.js", "utf8");
-  assert.match(auth, /\["localhost", "127\.0\.0\.1"\]\.includes\(location\.hostname\)\)\s*\{\s*connectAuthEmulator/);
+  assert.match(auth, /\["localhost", "127\.0\.0\.1"\]\.includes\(location\.hostname\) && location\.port === "5000"\)\s*\{\s*connectAuthEmulator/);
 });
 
 test("a signed-in visitor to the login page is recognized", () => {
