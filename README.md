@@ -83,22 +83,25 @@ To run the unit tests with the Hosting and Auth emulators active: `npx.cmd fireb
 ```
 public/                 Everything the site serves (Firebase Hosting root)
   index.html            Landing page
-  app.html, app.js      Workspace: sign-in, transcript form, results
+  login.html            Sign in / sign up page
+  app.html, app.js      Workspace: transcript form, results
   board.html, board.js  Pegboard renderer; board.html shows the sample
   board-data.js         Cleans extraction data before drawing the board
   sample-extraction.json  Fictional sample (also used by the tests)
   extraction-prompt.js  The instructions sent to the model + transcript limit
   extraction-format.js  Compact answer format (JSON Schema) and its expansion
-  transcript-segments.js  Numbers sentences; finds the podcast's hosts/producers
+  transcript-segments.js  Numbers sentences; finds the podcast's speakers
   validation.js         Checks model output against the data contract
   ollama-provider.js    Ollama on the user's computer
   gemini-provider.js    Gemini through Firebase AI Logic
   gemini-response.js    Reads Gemini replies; friendly error messages
   firebase-app.js       Starts Firebase + App Check (once)
-  firebase-auth.js      Account panel (sign in, sign up, reset, sign out)
+  firebase-auth.js      Sign-in form and the header's account status
+  auth-routing.js       Where login.html sends you after signing in
   environment.js        localhost / emulator detection
   firebase-config.json  Public Firebase web settings (not secret)
-  style.css
+  style.css             Case-file design (noir cork board, rope connections)
+  casefile-*.svg        Logo and favicon
 tests/                  Unit tests (node --test)
 docs/                   Data contract and emulator notes
 plan/                   Course session plans and progress notes

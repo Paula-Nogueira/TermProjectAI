@@ -30,3 +30,11 @@ test("all Firebase SDK imports use the same version", () => {
   const versions = new Set(publicScripts.flatMap((file) => [...read(file).matchAll(/firebasejs\/([\d.]+)\//g)].map((match) => match[1])));
   assert.equal(versions.size, 1, [...versions].join(", "));
 });
+
+test("every page links the shared stylesheet and favicon", () => {
+  for (const page of ["index.html", "app.html", "board.html", "login.html"]) {
+    const html = read(page);
+    assert.match(html, /href="style\.css"/, page);
+    assert.match(html, /href="casefile-favicon\.svg"/, page);
+  }
+});

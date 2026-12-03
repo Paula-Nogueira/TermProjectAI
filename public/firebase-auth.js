@@ -9,6 +9,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { firebaseReady } from "./firebase-app.js";
 import { usesAuthEmulator } from "./environment.js";
+import { getPostLoginDestination, isLoginPath } from "./auth-routing.js";
 
 const authReady = firebaseReady.then((app) => {
   const auth = getAuth(app);
@@ -23,6 +24,10 @@ const passwordInput = document.querySelector("#auth-password");
 const authStatus = document.querySelector("#auth-status");
 const resetButton = document.querySelector("#reset-password");
 const signoutButton = document.querySelector("#signout");
+// Shared page header (every page except login.html).
+const siteAccountStatus = document.querySelector(".site-account-status");
+const siteSignInLink = document.querySelector(".site-signin-link");
+const siteSignOutButton = document.querySelector(".site-signout-button");
 
 export async function getCurrentUser() {
   const auth = await authReady;
@@ -62,14 +67,29 @@ signoutButton?.addEventListener("click", async () => {
   catch (error) { if (authStatus) authStatus.textContent = friendlyAuthError(error); }
 });
 
+siteSignOutButton?.addEventListener("click", async () => {
+  try { await signOut(await authReady); }
+  catch (error) { if (siteAccountStatus) siteAccountStatus.textContent = friendlyAuthError(error); }
+});
+
 authReady.then((auth) => onAuthStateChanged(auth, (user) => {
   const signedIn = Boolean(user);
   if (authStatus) authStatus.textContent = signedIn ? `Signed in as ${user.email}.` : "Sign in to continue.";
   if (signoutButton) signoutButton.hidden = !signedIn;
   form?.querySelectorAll('[name="action"]').forEach((button) => { button.hidden = signedIn; });
+  if (siteAccountStatus) siteAccountStatus.textContent = signedIn ? `Signed in as ${user.email}` : "Not signed in";
+  if (siteSignInLink) siteSignInLink.hidden = signedIn;
+  if (siteSignOutButton) siteSignOutButton.hidden = !signedIn;
+  // Already signed in on the login page: continue to where the user was going.
+  if (isLoginPath(location.pathname) && signedIn) navigateAfterSignIn();
 })).catch((error) => {
   if (authStatus) authStatus.textContent = `Firebase Authentication could not initialize. ${error.message || "Check Firebase configuration."}`;
+  if (siteAccountStatus) siteAccountStatus.textContent = "Account status unavailable";
 });
+
+function navigateAfterSignIn() {
+  location.replace(getPostLoginDestination(location.search));
+}
 
 function friendlyAuthError(error) {
   const messages = {

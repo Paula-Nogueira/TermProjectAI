@@ -93,8 +93,8 @@ form.addEventListener("submit", async (event) => {
   try {
     const user = await auth.getCurrentUser();
     if (!user) {
-      status.textContent = "Sign in before submitting a transcript.";
-      document.querySelector("#auth-email").focus();
+      status.textContent = "Sign in before submitting a transcript (use Sign in at the top of the page).";
+      document.querySelector(".site-signin-link")?.focus();
       return;
     }
   } catch (error) {
