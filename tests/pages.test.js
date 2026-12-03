@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 
 // Project rules that are about which files contain what, so they are checked
-// by reading the files. Behaviour is tested in the other test files and in
-// the optional browser smoke test (npm run test:browser).
+// by reading the files. Behaviour is tested in the other test files.
 const publicScripts = readdirSync("public").filter((name) => name.endsWith(".js"));
 const read = (file) => readFileSync(`public/${file}`, "utf8");
 

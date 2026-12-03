@@ -74,15 +74,7 @@ node --test
 
 (`npm.cmd test` does the same.) They cover extraction validation (including lenient excerpt matching), the prompt, board data, Gemini replies and error messages, the Ollama request, the local dev server, and a few project rules (no API keys in browser code, Firebase started once). Last verified on 2026-12-03: all tests passed.
 
-**Browser smoke test (optional)** opens the real pages in a headless Chromium. Sign-in, App Check, Gemini, and Ollama are replaced by fake responses, so it needs no accounts, keys, or running services. It checks the sample board, the sign-in gate, a Gemini and an Ollama extraction, and the Gemini "busy" message. One-time setup, then run:
-
-```powershell
-npm.cmd install
-npx.cmd playwright install chromium
-npm.cmd run test:browser
-```
-
-It cannot check the real Firebase project (App Check registration, Gemini quotas); try one real extraction after deploying.
+Browser behaviour (sign-in, extraction, the board) is not covered automatically; after changes, try one extraction in the browser, and after deploying, one on the hosted site.
 
 To run the unit tests with the Hosting and Auth emulators active: `npx.cmd firebase-tools@latest emulators:exec --only hosting,auth "node --test"`.
 
@@ -106,7 +98,6 @@ public/                 Everything the site serves (Firebase Hosting root)
   firebase-config.json  Public Firebase web settings (not secret)
   style.css
 tests/                  Unit tests (node --test)
-browser-tests/          Optional browser smoke test (npm run test:browser)
 docs/                   Data contract and emulator notes
 plan/                   Course session plans and progress notes
 dev-server.js           Local server for npm run dev
