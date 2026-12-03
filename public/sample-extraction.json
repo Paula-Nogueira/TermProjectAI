@@ -1,15 +1,9 @@
 {
-  "sources": [
-    { "id": "transcript-1", "type": "transcript" }
-  ],
   "case": {
     "id": "case-1",
     "description": "A fictional podcast discusses a missing brass survey token from the fictional Alderwick Museum.",
     "evidence": [
-      {
-        "sourceId": "transcript-1",
-        "excerpt": "Tonight, we're looking at the missing brass survey token from the fictional Alderwick Museum archive."
-      }
+      "Tonight, we're looking at the missing brass survey token from the fictional Alderwick Museum archive."
     ]
   },
   "people": [
@@ -17,20 +11,14 @@
       "id": "person-mara-vale",
       "description": "Mara Vale is identified as the archive volunteer on duty that evening.",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "Volunteer Mara Vale was closing the archive room that Thursday."
-        }
+        "Volunteer Mara Vale was closing the archive room that Thursday."
       ]
     },
     {
       "id": "person-eli-rowan",
       "description": "Eli Rowan is described as a visitor who asked to see the survey collection.",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon."
-        }
+        "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon."
       ]
     }
   ],
@@ -39,20 +27,14 @@
       "id": "event-closing",
       "description": "Mara Vale was closing the archive room on Thursday.",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "Volunteer Mara Vale was closing the archive room that Thursday."
-        }
+        "Volunteer Mara Vale was closing the archive room that Thursday."
       ]
     },
     {
       "id": "event-token-missing",
       "description": "The token was noticed missing during Friday's inventory.",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "The token was noticed missing during Friday's inventory."
-        }
+        "The token was noticed missing during Friday's inventory."
       ]
     },
     {
@@ -60,10 +42,7 @@
       "description": "A staff member thought a side window might have been left open; this was not confirmed.",
       "uncertain": true,
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "One staff member thought the side window might have been left open, though no one could confirm it."
-        }
+        "One staff member thought the side window might have been left open, though no one could confirm it."
       ]
     }
   ],
@@ -74,10 +53,7 @@
       "to": "event-closing",
       "label": "was closing",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "Volunteer Mara Vale was closing the archive room that Thursday."
-        }
+        "Volunteer Mara Vale was closing the archive room that Thursday."
       ]
     },
     {
@@ -86,10 +62,7 @@
       "to": "case-1",
       "label": "asked to see collection discussed in",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon."
-        }
+        "A visitor, Eli Rowan, had asked to see the old survey collection earlier that afternoon."
       ]
     },
     {
@@ -98,10 +71,7 @@
       "to": "case-1",
       "label": "concerns",
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "The token was noticed missing during Friday's inventory."
-        }
+        "The token was noticed missing during Friday's inventory."
       ]
     },
     {
@@ -111,10 +81,7 @@
       "label": "possible context for",
       "uncertain": true,
       "evidence": [
-        {
-          "sourceId": "transcript-1",
-          "excerpt": "One staff member thought the side window might have been left open, though no one could confirm it."
-        }
+        "One staff member thought the side window might have been left open, though no one could confirm it."
       ]
     }
   ]

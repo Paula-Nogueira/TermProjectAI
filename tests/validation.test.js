@@ -5,7 +5,7 @@ import { validateExtraction } from "../public/validation.js";
 
 const fixture = JSON.parse(readFileSync("public/sample-extraction.json", "utf8"));
 const transcript = [...fixture.case.evidence, ...fixture.people.flatMap((item) => item.evidence), ...fixture.events.flatMap((item) => item.evidence), ...fixture.relationships.flatMap((item) => item.evidence)]
-  .map((item) => item.excerpt).join("\n");
+  .join("\n");
 
 test("accepts the fictional fixture when its excerpts occur in the transcript", () => {
   assert.deepEqual(validateExtraction(fixture, transcript), []);
@@ -29,7 +29,7 @@ test("rejects relationship endpoints that do not identify an entity", () => {
 
 test("rejects evidence excerpts that are not verbatim transcript text", () => {
   const data = structuredClone(fixture);
-  data.case.evidence[0].excerpt = "This sentence is not in the transcript.";
+  data.case.evidence[0] = "This sentence is not in the transcript.";
   assert.ok(validateExtraction(data, transcript).some((error) => /not an exact passage/.test(error)));
 });
 
@@ -42,7 +42,7 @@ test("accepts excerpts that differ only in quotes, dashes, spacing, or capitalis
     "  HE LEFT   TOWN ",
   ]) {
     const data = structuredClone(fixture);
-    data.case.evidence[0].excerpt = excerpt;
+    data.case.evidence[0] = excerpt;
     assert.deepEqual(validateExtraction(data, `${transcript}\n${source}`), [], excerpt);
   }
 });
@@ -51,7 +51,7 @@ test("still rejects reworded, stitched-together, or empty excerpts", () => {
   const source = "He said he wasn't there. Later, he left town.";
   for (const excerpt of ["He said he was not there.", "He said he wasn't there. He left town.", "\"\""]) {
     const data = structuredClone(fixture);
-    data.case.evidence[0].excerpt = excerpt;
-    assert.ok(validateExtraction(data, `${transcript}\n${source}`).some((error) => /not an exact passage|include an excerpt/.test(error)), excerpt);
+    data.case.evidence[0] = excerpt;
+    assert.ok(validateExtraction(data, `${transcript}\n${source}`).some((error) => /not an exact passage|non-empty excerpt/.test(error)), excerpt);
   }
 });

@@ -2,13 +2,12 @@
 // contract (docs/DATA-CONTRACT.md) that the board and the JSON panel use.
 //
 // Compared with the contract, the model writes each transcript quote once in
-// `quotes` and points to it by number, and leaves out the fixed source
-// fields and relationship IDs. On the sample extraction that makes the answer
-// about 40% smaller; output tokens are the slowest and most limited part of a
-// request. Quotes reused by several claims save the most.
+// `quotes` and points to it by number, and leaves out relationship IDs.
+// Output tokens are the slowest and most limited part of a request; on the
+// sample extraction this answer is about 30% smaller than the contract.
 //
 // {
-//   "quotes": [{ "text": "exact transcript passage" }],
+//   "quotes": ["exact transcript passage", "another passage"],
 //   "case": { "description": "...", "evidence": [0] },
 //   "people": [{ "id": "p1", "description": "...", "evidence": [1], "uncertain": true }],
 //   "events": [{ "id": "e1", "description": "...", "evidence": [2] }],
@@ -27,16 +26,7 @@ const claimProperties = {
 export const EXTRACTION_SCHEMA = {
   type: "object",
   properties: {
-    quotes: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: {
-          text: { type: "string" },
-        },
-        required: ["text"],
-      },
-    },
+    quotes: { type: "array", items: { type: "string" } },
     case: { type: "object", properties: claimProperties, required: ["description", "evidence"] },
     people: {
       type: "array",
@@ -85,11 +75,11 @@ export function expandExtraction(compact) {
     }
     return item.evidence.map((index) => {
       const quote = compact.quotes[index];
-      if (!Number.isInteger(index) || !isRecord(quote) || typeof quote.text !== "string") {
+      if (!Number.isInteger(index) || typeof quote !== "string") {
         errors.push(`${label} refers to quote ${JSON.stringify(index)}, which does not exist`);
         return null;
       }
-      return { sourceId: "transcript-1", excerpt: quote.text };
+      return quote;
     }).filter(Boolean);
   };
   const claim = (item, id, label) => {
@@ -132,7 +122,7 @@ export function expandExtraction(compact) {
 
   if (errors.length) return { extraction: null, errors };
   return {
-    extraction: { sources: [{ id: "transcript-1", type: "transcript" }], case: caseItem, people, events, relationships },
+    extraction: { case: caseItem, people, events, relationships },
     errors: [],
   };
 }

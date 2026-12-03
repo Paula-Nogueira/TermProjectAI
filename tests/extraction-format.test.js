@@ -10,14 +10,14 @@ const sample = JSON.parse(readFileSync("public/sample-extraction.json", "utf8"))
 function compactFromSample() {
   const quotes = [];
   const quoteIndex = (excerpt) => {
-    let index = quotes.findIndex((quote) => quote.text === excerpt);
-    if (index === -1) index = quotes.push({ text: excerpt }) - 1;
+    let index = quotes.indexOf(excerpt);
+    if (index === -1) index = quotes.push(excerpt) - 1;
     return index;
   };
   const ids = new Map([[sample.case.id, "case"]]);
   const claim = (item, id) => {
     if (id) ids.set(item.id, id);
-    const result = { ...(id ? { id } : {}), description: item.description, evidence: item.evidence.map((e) => quoteIndex(e.excerpt)) };
+    const result = { ...(id ? { id } : {}), description: item.description, evidence: item.evidence.map(quoteIndex) };
     if (item.uncertain !== undefined) result.uncertain = item.uncertain;
     return result;
   };
@@ -29,38 +29,38 @@ function compactFromSample() {
   };
   compact.relationships = sample.relationships.map((item) => ({
     from: ids.get(item.from), to: ids.get(item.to), label: item.label,
-    evidence: item.evidence.map((e) => quoteIndex(e.excerpt)),
+    evidence: item.evidence.map(quoteIndex),
     ...(item.uncertain !== undefined ? { uncertain: item.uncertain } : {}),
   }));
   return compact;
 }
 
 const transcript = [...new Set([sample.case, ...sample.people, ...sample.events, ...sample.relationships]
-  .flatMap((item) => item.evidence.map((e) => e.excerpt)))].join("\n");
+  .flatMap((item) => item.evidence))].join("\n");
 
 test("expands the compact format into the data contract, keeping every claim and link", () => {
   const { extraction, errors } = expandExtraction(compactFromSample());
   assert.deepEqual(errors, []);
   assert.deepEqual(validateExtraction(extraction, transcript), []);
-  assert.deepEqual(extraction.sources, [{ id: "transcript-1", type: "transcript" }]);
+  assert.equal("sources" in extraction, false);
   assert.equal(extraction.case.id, "case-1");
   assert.deepEqual(extraction.people.map((p) => p.id), ["person-1", "person-2"]);
   assert.deepEqual(extraction.events.map((e) => e.id), ["event-1", "event-2", "event-3"]);
   // Same descriptions, quotes, uncertainty, and links as the original sample.
-  const strip = (item) => ({ description: item.description, uncertain: item.uncertain, excerpts: item.evidence.map((e) => e.excerpt) });
+  const strip = (item) => ({ description: item.description, uncertain: item.uncertain, excerpts: item.evidence });
   assert.deepEqual(extraction.people.map(strip), sample.people.map(strip));
   assert.deepEqual(extraction.events.map(strip), sample.events.map(strip));
   const linkNames = (data) => {
     const names = new Map([data.case, ...data.people, ...data.events].map((item) => [item.id, item.description]));
-    return data.relationships.map((r) => [names.get(r.from), r.label, names.get(r.to), r.uncertain, r.evidence.map((e) => e.excerpt)]);
+    return data.relationships.map((r) => [names.get(r.from), r.label, names.get(r.to), r.uncertain, r.evidence]);
   };
   assert.deepEqual(linkNames(extraction), linkNames(sample));
 });
 
-test("the compact format is at least a third smaller than the contract", () => {
+test("listing each quote once makes the answer smaller than the contract", () => {
   const compactSize = JSON.stringify(compactFromSample()).length;
   const contractSize = JSON.stringify(sample).length;
-  assert.ok(compactSize < contractSize * 0.67, `${compactSize} vs ${contractSize}`);
+  assert.ok(compactSize < contractSize * 0.8, `${compactSize} vs ${contractSize}`);
 });
 
 test("reports missing quotes, unknown links, duplicate ids, and wrong types", () => {

@@ -25,16 +25,13 @@ export function validateExtraction(data, transcript) {
   const errors = [];
   const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   if (!isRecord(data)) return ["response must be a JSON object"];
-  if (!Array.isArray(data.sources) || data.sources.length !== 1 || !isRecord(data.sources[0]) || data.sources[0].id !== "transcript-1" || data.sources[0].type !== "transcript") {
-    errors.push("sources must contain the transcript-1 transcript source");
-  }
   if (!isRecord(data.case)) errors.push("case must be an object");
   for (const key of ["people", "events", "relationships"]) {
     if (!Array.isArray(data[key])) errors.push(`${key} must be an array`);
   }
   if (errors.length) return errors;
 
-  const ids = new Set(["transcript-1"]);
+  const ids = new Set();
   const entityIds = new Set();
   const checkId = (item, label) => {
     if (!isRecord(item) || typeof item.id !== "string" || !item.id.trim()) {
@@ -53,13 +50,13 @@ export function validateExtraction(data, transcript) {
       errors.push(`${label} needs at least one evidence excerpt`);
       return;
     }
-    item.evidence.forEach((evidence, index) => {
+    item.evidence.forEach((excerpt, index) => {
       const name = `${label}.evidence[${index}]`;
-      if (!isRecord(evidence) || evidence.sourceId !== "transcript-1" || typeof evidence.excerpt !== "string" || !evidence.excerpt.trim()) {
-        errors.push(`${name} must reference transcript-1 and include an excerpt`);
+      if (typeof excerpt !== "string" || !excerpt.trim()) {
+        errors.push(`${name} must be a non-empty excerpt`);
         return;
       }
-      if (typeof transcript !== "string" || !excerptInTranscript(evidence.excerpt, transcript)) errors.push(`${name}.excerpt is not an exact passage from the transcript`);
+      if (typeof transcript !== "string" || !excerptInTranscript(excerpt, transcript)) errors.push(`${name} is not an exact passage from the transcript`);
     });
   };
 
