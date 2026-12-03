@@ -8,7 +8,7 @@
 // request. Quotes reused by several claims save the most.
 //
 // {
-//   "quotes": [{ "text": "exact transcript passage", "startSeconds": 12 }],
+//   "quotes": [{ "text": "exact transcript passage" }],
 //   "case": { "description": "...", "evidence": [0] },
 //   "people": [{ "id": "p1", "description": "...", "evidence": [1], "uncertain": true }],
 //   "events": [{ "id": "e1", "description": "...", "evidence": [2] }],
@@ -33,8 +33,6 @@ export const EXTRACTION_SCHEMA = {
         type: "object",
         properties: {
           text: { type: "string" },
-          startSeconds: { type: "number" },
-          endSeconds: { type: "number" },
         },
         required: ["text"],
       },
@@ -91,10 +89,7 @@ export function expandExtraction(compact) {
         errors.push(`${label} refers to quote ${JSON.stringify(index)}, which does not exist`);
         return null;
       }
-      const evidence = { sourceId: "transcript-1", excerpt: quote.text };
-      if (quote.startSeconds !== undefined) evidence.startSeconds = quote.startSeconds;
-      if (quote.endSeconds !== undefined) evidence.endSeconds = quote.endSeconds;
-      return evidence;
+      return { sourceId: "transcript-1", excerpt: quote.text };
     }).filter(Boolean);
   };
   const claim = (item, id, label) => {

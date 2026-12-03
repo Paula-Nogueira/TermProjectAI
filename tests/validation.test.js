@@ -33,13 +33,6 @@ test("rejects evidence excerpts that are not verbatim transcript text", () => {
   assert.ok(validateExtraction(data, transcript).some((error) => /not an exact passage/.test(error)));
 });
 
-test("rejects an end timestamp earlier than its start timestamp", () => {
-  const data = structuredClone(fixture);
-  data.case.evidence[0].startSeconds = 12;
-  data.case.evidence[0].endSeconds = 11;
-  assert.ok(validateExtraction(data, transcript).some((error) => /endSeconds must be at or after startSeconds/.test(error)));
-});
-
 test("accepts excerpts that differ only in quotes, dashes, spacing, or capitalisation", () => {
   const source = "Host: So, he said \u201cI wasn\u2019t there\u201d \u2014 and then\nhe left town.";
   for (const excerpt of [

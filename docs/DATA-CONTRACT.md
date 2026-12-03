@@ -20,7 +20,7 @@ This file documents the first small, source-linked JSON shape for transcript ext
 }
 ```
 
-Each evidence item has a `sourceId` pointing to `sources[].id` and an exact transcript `excerpt`. The excerpt must be one contiguous transcript passage; validation ignores differences in whitespace and line breaks, quote and dash styles, capitalisation, and quote marks wrapped around the excerpt. Optional `startSeconds` and `endSeconds` may be added when timestamps are supplied. Add `"uncertain": true` to a claim or relationship when the transcript itself is hedged; omit absent or unstated details. Claims describe what the transcript says, not independently verified facts.
+Each evidence item has a `sourceId` pointing to `sources[].id` and an exact transcript `excerpt`. The excerpt must be one contiguous transcript passage; validation ignores differences in whitespace and line breaks, quote and dash styles, capitalisation, and quote marks wrapped around the excerpt. Add `"uncertain": true` to a claim or relationship when the transcript itself is hedged; omit absent or unstated details. Claims describe what the transcript says, not independently verified facts.
 
 IDs must be unique. Relationship endpoints must refer to the case or a person/event ID. Every evidence source ID must refer to a listed source. Labels and descriptions should remain neutral.
 

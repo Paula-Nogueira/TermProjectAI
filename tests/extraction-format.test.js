@@ -63,15 +63,6 @@ test("the compact format is at least a third smaller than the contract", () => {
   assert.ok(compactSize < contractSize * 0.67, `${compactSize} vs ${contractSize}`);
 });
 
-test("copies quote timestamps onto each piece of evidence", () => {
-  const { extraction } = expandExtraction({
-    quotes: [{ text: "He left at nine.", startSeconds: 61, endSeconds: 64 }],
-    case: { description: "A case.", evidence: [0] },
-    people: [], events: [], relationships: [],
-  });
-  assert.deepEqual(extraction.case.evidence, [{ sourceId: "transcript-1", excerpt: "He left at nine.", startSeconds: 61, endSeconds: 64 }]);
-});
-
 test("reports missing quotes, unknown links, duplicate ids, and wrong types", () => {
   const base = () => compactFromSample();
   const cases = [

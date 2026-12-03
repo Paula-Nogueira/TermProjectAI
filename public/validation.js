@@ -60,12 +60,6 @@ export function validateExtraction(data, transcript) {
         return;
       }
       if (typeof transcript !== "string" || !excerptInTranscript(evidence.excerpt, transcript)) errors.push(`${name}.excerpt is not an exact passage from the transcript`);
-      for (const field of ["startSeconds", "endSeconds"]) {
-        if (evidence[field] !== undefined && (typeof evidence[field] !== "number" || evidence[field] < 0)) errors.push(`${name}.${field} must be non-negative`);
-      }
-      if (typeof evidence.startSeconds === "number" && typeof evidence.endSeconds === "number" && evidence.endSeconds < evidence.startSeconds) {
-        errors.push(`${name}.endSeconds must be at or after startSeconds`);
-      }
     });
   };
 
