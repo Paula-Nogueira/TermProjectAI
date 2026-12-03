@@ -43,11 +43,11 @@ In the [Firebase Console](https://console.firebase.google.com/) for the project:
 
 **Ollama:** install [Ollama](https://ollama.com/download), start it, and download a model, for example `ollama pull llama3.2`. From `localhost`, Ollama accepts requests by default. To use Ollama from the hosted site, each visitor runs Ollama on their own computer and sets `OLLAMA_ORIGINS` to the site's exact origin (shown in the page), then restarts Ollama ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama)). Grant local-network access if the browser asks. Do not expose Ollama on a public network.
 
-To view the fictional fixture as a pegboard without any AI provider, open `board.html`, or follow **Explore the fictional sample pegboard** from the home page.
+To view the fictional sample as a pegboard without any AI provider, open `http://localhost:4173/board.html` (or `board.html` on the hosted site), or follow **Explore the fictional sample pegboard** from the home page. It needs a web server; opening the file directly from disk does not work.
 
 ### Firebase emulators (optional)
 
-To test sign-in with throwaway emulator accounts instead of real ones, run `npx.cmd firebase-tools@latest emulators:start --only hosting,auth` and open `http://127.0.0.1:5000/app.html`. Pages served from the Hosting emulator (port 5000) use the Auth emulator (port 9099); Gemini still calls the real Firebase AI Logic. Manual checks are described in [`tests/firebase-auth-emulator-smoke-test.md`](tests/firebase-auth-emulator-smoke-test.md).
+To test sign-in with throwaway emulator accounts instead of real ones, run `npx.cmd firebase-tools@latest emulators:start --only hosting,auth` and open `http://127.0.0.1:5000/app.html`. Pages served from the Hosting emulator (port 5000) use the Auth emulator (port 9099); Gemini still calls the real Firebase AI Logic. Manual checks are described in [`docs/firebase-auth-emulator-smoke-test.md`](docs/firebase-auth-emulator-smoke-test.md).
 
 ## Deploy
 
@@ -66,23 +66,57 @@ This publishes `public/` to `https://<project-id>.web.app`. After deploying, har
 
 ## Run the tests
 
-The project uses Node.js's built-in test runner; no packages are needed. From the project root:
+**Unit tests** need only Node.js. From the project root:
 
 ```powershell
 node --test
 ```
 
-The equivalent package command is `npm.cmd test`. The suite covers auth routing and the landing page, Gemini error messages, the Ollama request, board data, extraction validation (including lenient excerpt matching), and the local dev server. Last verified on 2026-12-03: all tests passed with `node --test`.
+(`npm.cmd test` does the same.) They cover extraction validation (including lenient excerpt matching), the prompt, board data, Gemini replies and error messages, the Ollama request, the local dev server, and a few project rules (no API keys in browser code, Firebase started once). Last verified on 2026-12-03: all tests passed.
 
-To run it while the Hosting and Auth emulators are active:
+**Browser smoke test (optional)** opens the real pages in a headless Chromium. Sign-in, App Check, Gemini, and Ollama are replaced by fake responses, so it needs no accounts, keys, or running services. It checks the sample board, the sign-in gate, a Gemini and an Ollama extraction, and the Gemini "busy" message. One-time setup, then run:
 
 ```powershell
-npx.cmd firebase-tools@latest emulators:exec --only hosting,auth "node --test"
+npm.cmd install
+npx.cmd playwright install chromium
+npm.cmd run test:browser
 ```
+
+It cannot check the real Firebase project (App Check registration, Gemini quotas); try one real extraction after deploying.
+
+To run the unit tests with the Hosting and Auth emulators active: `npx.cmd firebase-tools@latest emulators:exec --only hosting,auth "node --test"`.
+
+## Project structure
+
+```
+public/                 Everything the site serves (Firebase Hosting root)
+  index.html            Landing page
+  app.html, app.js      Workspace: sign-in, transcript form, results
+  board.html, board.js  Pegboard renderer; board.html shows the sample
+  board-data.js         Cleans extraction data before drawing the board
+  sample-extraction.json  Fictional sample (also used by the tests)
+  extraction-prompt.js  The instructions sent to the model + transcript limit
+  validation.js         Checks model output against the data contract
+  ollama-provider.js    Ollama on the user's computer
+  gemini-provider.js    Gemini through Firebase AI Logic
+  gemini-response.js    Reads Gemini replies; friendly error messages
+  firebase-app.js       Starts Firebase + App Check (once)
+  firebase-auth.js      Account panel (sign in, sign up, reset, sign out)
+  environment.js        localhost / emulator detection
+  firebase-config.json  Public Firebase web settings (not secret)
+  style.css
+tests/                  Unit tests (node --test)
+browser-tests/          Optional browser smoke test (npm run test:browser)
+docs/                   Data contract and emulator notes
+plan/                   Course session plans and progress notes
+dev-server.js           Local server for npm run dev
+```
+
+Every JavaScript file is an ES module and imports what it uses; there is no build step.
 
 ### Adding another model provider
 
-Provider adapters share `listModels()` and `generate()`; [`app.js`](public/app.js) handles the transcript form and validates output before display. Ollama is registered in [`providers.js`](public/providers.js); Gemini in [`firebase-ai-provider.js`](public/firebase-ai-provider.js). Never put a provider's secret API key in browser code.
+Create a module that exports an object with `id`, `label`, `connectionHelp`, `listModels()`, and `generate({ model, prompt, transcript })`, like [`ollama-provider.js`](public/ollama-provider.js), and add it to `providers` in [`app.js`](public/app.js). Never put a provider's secret API key in browser code.
 
 ## Product guardrails
 
