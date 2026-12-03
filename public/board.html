@@ -5,12 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="A read-only pegboard view of fictional, transcript-derived extraction data.">
   <title>Sample pegboard</title>
+  <link rel="icon" type="image/svg+xml" href="casefile-icon.svg">
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="firebase-auth.js"></script>
   <script src="board-data.js" defer></script>
   <script src="board.js" defer></script>
 </head>
 <body>
   <main class="container board-page">
+    <nav class="site-header" aria-label="Main navigation">
+      <a class="site-brand" href="index.html" aria-label="Casefile home">
+        <img src="casefile-icon.svg" alt="" width="44" height="44">
+        <span class="site-brand-copy"><strong>CASEFILE</strong><small>Transcript investigations</small></span>
+      </a>
+      <div class="site-account">
+        <span class="site-account-status" aria-live="polite">Checking account…</span>
+        <a class="site-signin-link" href="login.html?returnTo=board.html">Sign in</a>
+        <button class="site-signout-button secondary-button" type="button" hidden>Sign out</button>
+      </div>
+    </nav>
     <header class="page-header">
       <p class="eyebrow">Research workspace · Sample data</p>
       <h1>Case pegboard</h1>

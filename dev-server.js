@@ -11,6 +11,7 @@ const publicFiles = new Map([
   ["/login.html", ["login.html", "text/html; charset=utf-8"]],
   ["/board.html", ["board.html", "text/html; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
+  ["/casefile-icon.svg", ["casefile-icon.svg", "image/svg+xml"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/bootstrap.js", ["bootstrap.js", "text/javascript; charset=utf-8"]],
   ["/board.js", ["board.js", "text/javascript; charset=utf-8"]],

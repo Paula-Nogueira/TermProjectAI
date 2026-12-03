@@ -14,7 +14,7 @@ try {
   // A Firebase SDK/configuration problem should not prevent Ollama from working.
   window.ExtractionProviders.gemini = {
     id: "gemini",
-    label: "Gemini (Firebase Functions)",
+    label: "Gemini (Firebase AI Logic)",
     connectionHelp: "Could not initialize the Firebase extraction client. Check the browser console and Firebase setup.",
     async listModels() { throw new Error(error.message || "Firebase Functions could not be initialized."); },
     async generate() { throw new Error(error.message || "Firebase Functions could not be initialized."); },

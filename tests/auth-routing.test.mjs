@@ -7,12 +7,7 @@ test("emulator-mode workspace URL can be opened without a login redirect", () =>
   const bootstrap = readFileSync("public/bootstrap.js", "utf8");
   assert.doesNotMatch(bootstrap, /getLoginRedirect|location\.replace/);
   const auth = readFileSync("public/firebase-auth.js", "utf8");
-  const provider = readFileSync("public/firebase-ai-provider.js", "utf8");
-  const functions = readFileSync("functions/index.js", "utf8");
   assert.match(auth, /\["localhost", "127\.0\.0\.1"\]\.includes\(location\.hostname\)\)\s*\{\s*connectAuthEmulator/);
-  assert.match(provider, /if \(isLocalDevelopment\)\s*\{\s*connectFunctionsEmulator/);
-  assert.match(provider, /if \(!isLocalDevelopment\)\s*\{\s*initializeAppCheck/);
-  assert.match(functions, /process\.env\.FUNCTIONS_EMULATOR !== "true"/);
 });
 
 test("a signed-in visitor to the login page is recognized", () => {
@@ -36,9 +31,12 @@ test("the public landing page links to the app and sample board", () => {
   assert.doesNotMatch(home, /bootstrap\.js/);
 });
 
-test("cloud model adapters use authenticated callable functions instead of direct provider APIs", () => {
+test("Gemini uses Firebase AI Logic with the Spark-compatible Gemini Developer API", () => {
   const provider = readFileSync("public/firebase-ai-provider.js", "utf8");
-  assert.match(provider, /httpsCallable\(functions, "extractGeminiTranscript"/);
-  assert.match(provider, /httpsCallable\(functions, "extractHuggingFaceTranscript"/);
-  assert.doesNotMatch(provider, /generativelanguage\.googleapis\.com|router\.huggingface\.co/);
+  assert.match(provider, /getAI, getGenerativeModel, GoogleAIBackend/);
+  assert.match(provider, /backend: new GoogleAIBackend\(\)/);
+  assert.match(provider, /useLimitedUseAppCheckTokens: true/);
+  assert.match(provider, /const GEMINI_MODEL = "gemini-3\.5-flash-lite"/);
+  assert.match(provider, /return \[GEMINI_MODEL\]/);
+  assert.doesNotMatch(provider, /httpsCallable|GEMINI_API_KEY|generativelanguage\.googleapis\.com/);
 });
