@@ -7,30 +7,44 @@
   <title>Sign in · Transcript Pegboard</title>
   <link rel="icon" type="image/png" href="images/casefile-favicon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/special-elite-400.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="page-turn.js"></script>
   <script type="module" src="firebase-auth.js"></script>
+  <!-- Fetch a page as soon as its link is hovered, so moving between pages is quick. -->
+  <script type="speculationrules">{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
 </head>
 <body>
   <main class="container">
-    <header class="page-header">
-      <p class="eyebrow">Research workspace</p>
-      <h1>Sign in</h1>
-      <p>Sign in or create an account to use transcript extraction.</p>
-    </header>
-    <section class="panel" aria-labelledby="auth-heading">
-      <h2 id="auth-heading">Account</h2>
-      <p id="auth-status" class="status" role="status" aria-live="polite">Checking sign-in status…</p>
-      <form id="auth-form">
-        <label for="auth-email">Email</label>
-        <input id="auth-email" type="email" autocomplete="email" required>
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
-        <div class="auth-actions">
-          <button type="submit" name="action" value="signin">Sign in</button>
-          <button type="submit" name="action" value="signup">Create account</button>
-          <button id="reset-password" class="secondary-button" type="button">Reset password</button>
-        </div>
-      </form>
-    </section>
+    <div class="folder folder-open">
+      <nav class="folder-tabs" aria-label="Case file sections">
+        <a href="index.html">Cover</a>
+        <a href="app.html">Transcript</a>
+        <a href="board.html">Board</a>
+      </nav>
+      <div class="folder-sheet">
+        <header class="page-header">
+          <p class="eyebrow">Research workspace</p>
+          <h1>Sign in</h1>
+          <p>Sign in or create an account to use transcript extraction.</p>
+        </header>
+        <section class="panel" aria-labelledby="auth-heading">
+          <h2 id="auth-heading">Account</h2>
+          <p id="auth-status" class="status" role="status" aria-live="polite">Checking sign-in status…</p>
+          <form id="auth-form">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" autocomplete="email" required>
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required>
+            <div class="auth-actions">
+              <button type="submit" name="action" value="signin">Sign in</button>
+              <button type="submit" name="action" value="signup">Create account</button>
+              <button id="reset-password" class="secondary-button" type="button">Reset password</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
   </main>
 </body>
 </html>

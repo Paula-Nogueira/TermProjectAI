@@ -1,4 +1,5 @@
 import { prepareBoardData } from "./board-data.js";
+import { loadLatestBoard } from "./session-store.js";
 
 const canvas = document.querySelector("#board-canvas");
 const nodeLayer = document.querySelector("#board-nodes");
@@ -123,15 +124,43 @@ export function clearPegboard() {
   status.textContent = "No current extraction is shown.";
 }
 
-// The standalone sample page renders the fictional fixture.
+// The Board page shows the latest board from this tab, or the fictional
+// sample when there is none (or the address ends in ?sample). The page's HTML
+// describes the sample; the text is swapped when showing the user's board.
 if (document.querySelector(".board-page")) {
-  fetch("sample-extraction.json")
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    })
-    .then(renderPegboard)
-    .catch((error) => { status.textContent = `The sample board could not be loaded (${error.message}).`; });
+  const latest = new URLSearchParams(location.search).has("sample") ? null : loadLatestBoard();
+  const setText = (selector, text) => { const element = document.querySelector(selector); if (element) element.textContent = text; };
+  const switchLink = document.querySelector("#board-switch");
+  if (latest) {
+    setText("#board-eyebrow", "Research workspace · Your transcript");
+    setText("#board-intro", "Read-only board of the claims extracted from the transcript you submitted in this tab. They have not been independently verified.");
+    setText("#board-title", "Board from your latest transcript");
+    setText(".board-footnote", "Connections and descriptions reflect what your transcript says; they are not verified facts.");
+    if (switchLink) { switchLink.href = "board.html?sample"; switchLink.textContent = "View the fictional sample board"; }
+    renderPegboard(latest.extraction);
+  } else {
+    if (switchLink && loadLatestBoard()) { switchLink.href = "board.html"; switchLink.textContent = "Back to your transcript's board"; }
+    fetch("sample-extraction.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then(renderPegboard)
+      .catch((error) => { status.textContent = `The sample board could not be loaded (${error.message}).`; });
+  }
+}
+// Full screen for the board, where the browser allows it (not on iPhones).
+const fullscreenButton = document.querySelector("#board-fullscreen");
+const boardWall = document.querySelector(".board-wall");
+if (fullscreenButton && boardWall && document.fullscreenEnabled) {
+  fullscreenButton.hidden = false;
+  fullscreenButton.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else boardWall.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreenButton.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+  });
 }
 window.addEventListener("resize", () => {
   if (activeData) drawConnections(Array.isArray(activeData.relationships) ? activeData.relationships : []);

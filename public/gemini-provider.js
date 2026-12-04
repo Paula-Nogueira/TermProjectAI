@@ -20,11 +20,12 @@ export const geminiProvider = {
     return [...GEMINI_MODELS];
   },
 
-  async generate({ model, prompt, schema }) {
+  async generate({ model, system = "", prompt, schema }) {
     const ai = await firebaseAIReady;
     if (!GEMINI_MODELS.includes(model)) throw new Error("Choose a supported Gemini model.");
     const generativeModel = getGenerativeModel(ai, {
       model,
+      ...(system ? { systemInstruction: system } : {}),
       generationConfig: {
         responseMimeType: "application/json",
         // Gemini must answer in this JSON Schema's shape.

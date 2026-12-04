@@ -8,99 +8,99 @@
   <title>Transcript extraction</title>
   <link rel="icon" type="image/png" href="images/casefile-favicon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/special-elite-400.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="page-turn.js"></script>
+  <!-- Fetch a page as soon as its link is hovered, so moving between pages is quick. -->
+  <script type="speculationrules">{ "prefetch": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }</script>
   <script type="module" src="app.js"></script>
 </head>
 
 <body>
   <main class="container">
-    <nav class="site-header" aria-label="Main navigation">
-      <a class="site-brand" href="index.html" aria-label="Casefile home">
-        <img src="images/casefile-main-logo.png" alt="" width="118" height="120">
-      </a>
-      <div class="site-account">
-        <span class="site-account-status" aria-live="polite">Checking account…</span>
-        <a class="site-signin-link" href="login.html">Sign in</a>
-        <button class="site-signout-button secondary-button" type="button" hidden>Sign out</button>
-      </div>
-    </nav>
-    <header class="page-header">
-      <p class="eyebrow">Research workspace</p>
-      <h1>Transcript extraction</h1>
-      <p>Paste a podcast transcript to create a draft summary of the case, people, events, and stated relationships,
-        with supporting excerpts.</p>
-      <p><a class="board-link" href="board.html">Open the fictional sample pegboard</a></p>
-    </header>
+    <div class="folder folder-open">
+      <nav class="folder-tabs" aria-label="Case file sections">
+        <a href="index.html">Cover</a>
+        <a href="app.html" aria-current="page">Transcript</a>
+        <a href="board.html">Board</a>
+      </nav>
+      <div class="folder-sheet">
+        <nav class="site-header" aria-label="Main navigation">
+          <a class="site-brand" href="index.html" aria-label="Casefile home">
+            <img src="images/casefile-main-logo.png" alt="" width="118" height="120">
+          </a>
+          <div class="site-account">
+            <span class="site-account-status" aria-live="polite">Checking account…</span>
+            <a class="site-signin-link" href="login.html">Sign in</a>
+            <button class="site-signout-button secondary-button" type="button" hidden>Sign out</button>
+          </div>
+        </nav>
+        <header class="page-header">
+          <p class="eyebrow">Research workspace</p>
+          <h1>Transcript extraction</h1>
+          <p>Paste a podcast transcript to create a draft summary of the case, people, events, and stated relationships,
+            with supporting excerpts.</p>
+          <p><a class="board-link" href="board.html?sample">Open the fictional sample pegboard</a></p>
+        </header>
 
-    <section class="panel" aria-labelledby="transcript-heading">
-      <h2 id="transcript-heading">Transcript</h2>
-      <form id="transcript-form">
-        <label for="provider">AI provider</label>
-        <select id="provider" required aria-describedby="provider-help"></select>
-        <p id="provider-help" class="hint model-help">Choose an AI provider.</p>
-        <p id="ollama-setup" class="hint model-help" hidden>
-          Ollama runs on your own computer; this site sends transcript text to its local Ollama service. Install
-          <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, start it, and
-          allow this site's origin in <code>OLLAMA_ORIGINS</code>. The origin to allow is
-          <code id="ollama-origin"></code>. Restart Ollama after changing the setting. Your browser may also ask
-          permission to access the local network.
-        </p>
-        <label for="model">Model</label>
-        <div class="model-row">
-          <select id="model" required aria-describedby="model-help">
-            <option value="">Choose a provider first</option>
-          </select>
-          <button id="refresh-models" class="secondary-button" type="button">Refresh models</button>
-        </div>
-        <p id="model-help" class="hint model-help">Choose an available model from the selected provider.</p>
-        <label for="transcript">Paste transcript text</label>
-        <textarea id="transcript" name="transcript" rows="12" maxlength="50000"
-          placeholder="Paste transcript text here…" required aria-describedby="transcript-help"></textarea>
-        <div class="form-footer">
-          <p id="transcript-help" class="hint">Up to 50,000 characters. Transcript text is sent to the selected
-            provider.</p>
-          <button id="submit-button" type="submit">Extract information</button>
-        </div>
-      </form>
-      <p id="status" class="status" role="status" aria-live="polite">Ready when you are.</p>
-    </section>
+        <section class="panel" aria-labelledby="transcript-heading">
+          <h2 id="transcript-heading">Transcript</h2>
+          <form id="transcript-form">
+            <label for="provider">AI provider</label>
+            <select id="provider" required aria-describedby="provider-help"></select>
+            <p id="provider-help" class="hint model-help">Choose an AI provider.</p>
+            <p id="ollama-setup" class="hint model-help" hidden>
+              Ollama runs on your own computer; this site sends transcript text to its local Ollama service. Install
+              <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>, start it, and
+              allow this site's origin in <code>OLLAMA_ORIGINS</code>. The origin to allow is
+              <code id="ollama-origin"></code>. Restart Ollama after changing the setting. Your browser may also ask
+              permission to access the local network.
+            </p>
+            <label for="model">Model</label>
+            <div class="model-row">
+              <select id="model" required aria-describedby="model-help">
+                <option value="">Choose a provider first</option>
+              </select>
+              <button id="refresh-models" class="secondary-button" type="button">Refresh models</button>
+            </div>
+            <p id="model-help" class="hint model-help">Choose an available model from the selected provider.</p>
+            <label for="transcript">Paste transcript text</label>
+            <textarea id="transcript" name="transcript" rows="12" maxlength="50000"
+              placeholder="Paste transcript text here…" required aria-describedby="transcript-help"></textarea>
+            <div class="form-footer">
+              <p id="transcript-help" class="hint">Up to 50,000 characters. Transcript text is sent to the selected
+                provider.</p>
+              <button id="submit-button" type="submit">Extract information</button>
+            </div>
+            <p id="signin-note" class="hint signin-note" hidden>Extracting needs an account: you will be taken to sign in, and your pasted transcript is kept.</p>
+          </form>
+          <p id="status" class="status" role="status" aria-live="polite">Ready when you are.</p>
+          <p id="board-ready" class="board-ready" hidden><a class="button-link" href="board.html">Open the board</a></p>
+        </section>
 
-    <details class="panel result-panel" aria-labelledby="result-heading">
-      <summary class="result-summary">
-        <span>
-          <span class="result-summary-title" id="result-heading" role="heading" aria-level="2">Extraction JSON <span>(optional)</span></span>
-          <span class="hint">Draft claims derived from the transcript. They are not independently verified.</span>
-        </span>
-        <span class="disclosure-label" aria-hidden="true">
-          <span class="closed-label">View JSON</span>
-          <span class="open-label">Hide JSON</span>
-          <span class="disclosure-chevron"></span>
-        </span>
-      </summary>
-      <div class="result-content">
-        <div class="result-heading">
-          <span class="hint">Copy the structured extraction as JSON.</span>
-          <button id="copy-button" class="secondary-button" type="button" disabled>Copy JSON</button>
-        </div>
-        <pre id="result" tabindex="0"
-          aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
+        <details class="panel result-panel" aria-labelledby="result-heading">
+          <summary class="result-summary">
+            <span>
+              <span class="result-summary-title" id="result-heading" role="heading" aria-level="2">Extraction JSON <span>(optional)</span></span>
+              <span class="hint">Draft claims derived from the transcript. They are not independently verified.</span>
+            </span>
+            <span class="disclosure-label" aria-hidden="true">
+              <span class="closed-label">View JSON</span>
+              <span class="open-label">Hide JSON</span>
+              <span class="disclosure-chevron"></span>
+            </span>
+          </summary>
+          <div class="result-content">
+            <div class="result-heading">
+              <span class="hint">Copy the structured extraction as JSON.</span>
+              <button id="copy-button" class="secondary-button" type="button" disabled>Copy JSON</button>
+            </div>
+            <pre id="result" tabindex="0"
+              aria-label="Validated extraction JSON"><code>Submit a transcript to see its extraction here.</code></pre>
+          </div>
+        </details>
       </div>
-    </details>
-    <section id="extraction-board" class="panel board-panel" aria-labelledby="board-title" hidden>
-      <div class="board-heading">
-        <div>
-          <h2 id="board-title">Pegboard from this transcript</h2>
-          <p id="board-status" class="hint" role="status" aria-live="polite"></p>
-        </div>
-        <span class="read-only-badge">Read only</span>
-      </div>
-      <div class="board-scroll" tabindex="0" aria-label="Scrollable pegboard">
-        <div id="board-canvas" class="board-canvas">
-          <svg id="connections" class="connections" aria-hidden="true"></svg>
-          <div id="board-nodes" class="board-nodes"></div>
-        </div>
-      </div>
-      <p class="board-footnote">Cards and connections show claims extracted from the submitted transcript; they are not independently verified.</p>
-    </section>
+    </div>
   </main>
 </body>
 

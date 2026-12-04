@@ -17,6 +17,7 @@ const contentTypes = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
 };
 
 // Map a URL path to a file inside public/, or null if it is not allowed.

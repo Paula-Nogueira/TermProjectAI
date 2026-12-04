@@ -9,15 +9,26 @@ test("sizes Ollama's context window to fit the whole prompt", () => {
   assert.equal(ollamaProvider.contextSize("x".repeat(500_000)), 32768);
 });
 
-test("sends the schema and context size, and returns text with token usage", async (t) => {
+test("counts the system instruction when sizing the context window", async (t) => {
+  let sent;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    sent = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ response: "{}" }) };
+  });
+  await ollamaProvider.generate({ model: "llama3.2", system: "s".repeat(14_000), prompt: "x".repeat(14_000) });
+  assert.equal(sent.options.num_ctx, 16384);
+});
+
+test("sends the system instruction, schema and context size, and returns text with token usage", async (t) => {
   let sent;
   t.mock.method(globalThis, "fetch", async (url, options) => {
     sent = { url, body: JSON.parse(options.body) };
     return { ok: true, json: async () => ({ response: "{}", prompt_eval_count: 5000, eval_count: 400 }) };
   });
   const schema = { type: "object" };
-  assert.deepEqual(await ollamaProvider.generate({ model: "llama3.2", prompt: "x".repeat(20_000), schema }), { text: "{}", usage: { input: 5000, output: 400 } });
+  assert.deepEqual(await ollamaProvider.generate({ model: "llama3.2", system: "Rules.", prompt: "x".repeat(20_000), schema }), { text: "{}", usage: { input: 5000, output: 400 } });
   assert.equal(sent.url, "http://localhost:11434/api/generate");
+  assert.equal(sent.body.system, "Rules.");
   assert.deepEqual(sent.body.format, schema);
   assert.equal(sent.body.options.num_ctx, 16384);
 });

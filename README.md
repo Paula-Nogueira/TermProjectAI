@@ -85,7 +85,8 @@ public/                 Everything the site serves (Firebase Hosting root)
   index.html            Landing page
   login.html            Sign in / sign up page
   app.html, app.js      Workspace: transcript form, results
-  board.html, board.js  Pegboard renderer; board.html shows the sample
+  board.html, board.js  Board page: your latest board, or the fictional sample
+  session-store.js      Keeps the latest board and a transcript draft in the tab
   board-data.js         Cleans extraction data before drawing the board
   sample-extraction.json  Fictional sample (also used by the tests)
   extraction-prompt.js  The instructions sent to the model + transcript limit
@@ -99,9 +100,11 @@ public/                 Everything the site serves (Firebase Hosting root)
   firebase-auth.js      Sign-in form and the header's account status
   auth-routing.js       Where login.html sends you after signing in
   environment.js        localhost / emulator detection
+  page-turn.js          Page turns between pages (with style.css)
   firebase-config.json  Public Firebase web settings (not secret)
   style.css             Case-file design (noir cork board, rope connections)
   images/               Logo and favicon
+  fonts/                Typewriter and marker fonts (licences inside)
 tests/                  Unit tests (node --test)
 docs/                   Data contract and emulator notes
 plan/                   Course session plans and progress notes
@@ -112,7 +115,7 @@ Every JavaScript file is an ES module and imports what it uses; there is no buil
 
 ### Adding another model provider
 
-Create a module that exports an object with `id`, `label`, `connectionHelp`, `listModels()`, and `generate({ model, prompt, schema })` returning `{ text, usage }`, like [`ollama-provider.js`](public/ollama-provider.js), and add it to `providers` in [`app.js`](public/app.js). Never put a provider's secret API key in browser code.
+Create a module that exports an object with `id`, `label`, `connectionHelp`, `listModels()`, and `generate({ model, system, prompt, schema })` returning `{ text, usage }` (`system` is the fixed instruction text, `prompt` the transcript message), like [`ollama-provider.js`](public/ollama-provider.js), and add it to `providers` in [`app.js`](public/app.js). Never put a provider's secret API key in browser code.
 
 ## Product guardrails
 

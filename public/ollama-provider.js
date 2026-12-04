@@ -1,6 +1,6 @@
 // Ollama running on the user's own computer. Every provider exposes the same
 // shape (id, label, connectionHelp, listModels, generate) so app.js can treat
-// them alike: generate({ model, prompt, schema }) resolves to
+// them alike: generate({ model, system, prompt, schema }) resolves to
 // { text, usage: { input, output } | null }. Never put a cloud provider's
 // secret key in browser code.
 export const ollamaProvider = {
@@ -20,22 +20,23 @@ export const ollamaProvider = {
   // Ollama's default context window is small and it silently drops text that
   // does not fit (including the instructions). Size it to the prompt plus
   // room for the answer, in steps, without using more memory than needed.
-  contextSize(prompt) {
-    const needed = Math.ceil(prompt.length / 3) + 4096;
+  contextSize(text) {
+    const needed = Math.ceil(text.length / 3) + 4096;
     return [8192, 16384, 32768].find((size) => size >= needed) || 32768;
   },
 
-  async generate({ model, prompt, schema }) {
+  async generate({ model, system = "", prompt, schema }) {
     const response = await fetch("http://localhost:11434/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
+        ...(system ? { system } : {}),
         prompt,
         stream: false,
         // A JSON Schema here makes Ollama answer in exactly that shape.
         format: schema || "json",
-        options: { temperature: 0, num_ctx: this.contextSize(prompt) },
+        options: { temperature: 0, num_ctx: this.contextSize(system + prompt) },
       }),
     });
     const data = await response.json().catch(() => ({}));

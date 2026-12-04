@@ -1,7 +1,7 @@
 import { validateExtraction } from "./validation.js";
-import { renderPegboard, clearPegboard } from "./board.js";
+import { saveLatestBoard, saveTranscriptDraft, takeTranscriptDraft } from "./session-store.js";
 import { ollamaProvider } from "./ollama-provider.js";
-import { MAX_TRANSCRIPT_LENGTH, buildExtractionPrompt } from "./extraction-prompt.js";
+import { MAX_TRANSCRIPT_LENGTH, EXTRACTION_INSTRUCTIONS, buildExtractionPrompt } from "./extraction-prompt.js";
 import { EXTRACTION_SCHEMA, expandExtraction, describeRemoved } from "./extraction-format.js";
 import { segmentTranscript } from "./transcript-segments.js";
 
@@ -33,7 +33,8 @@ const submitButton = document.querySelector("#submit-button");
 const copyButton = document.querySelector("#copy-button");
 const status = document.querySelector("#status");
 const result = document.querySelector("#result code");
-const boardSection = document.querySelector("#extraction-board");
+const boardReady = document.querySelector("#board-ready");
+const signinNote = document.querySelector("#signin-note");
 let provider = null;
 
 function showResult(value) {
@@ -71,10 +72,25 @@ async function loadModels() {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  boardSection.hidden = true;
-  clearPegboard();
+  boardReady.hidden = true;
   copyButton.disabled = true;
   showResult("No validated extraction is available for the current submission.");
+  // Sign-in comes first, whatever else is missing: every extraction needs an
+  // account, and the pasted transcript is kept for the way back.
+  try {
+    const user = await auth.getCurrentUser();
+    if (!user) {
+      // Keep the pasted transcript for when the user comes back signed in.
+      saveTranscriptDraft(transcriptInput.value);
+      status.textContent = "Sign in to extract. Taking you to the sign-in page…";
+      location.assign("login.html?returnTo=app.html");
+      return;
+    }
+  } catch (error) {
+    status.textContent = `Authentication is unavailable. ${error.message || "Check Firebase setup and try again."}`;
+    return;
+  }
+
   const transcript = transcriptInput.value.trim();
   if (!transcript) {
     status.textContent = "Paste a transcript before submitting.";
@@ -90,18 +106,6 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  try {
-    const user = await auth.getCurrentUser();
-    if (!user) {
-      status.textContent = "Sign in before submitting a transcript (use Sign in at the top of the page).";
-      document.querySelector(".site-signin-link")?.focus();
-      return;
-    }
-  } catch (error) {
-    status.textContent = `Authentication is unavailable. ${error.message || "Check Firebase setup and try again."}`;
-    return;
-  }
-
   const activeProvider = provider;
   submitButton.disabled = true;
   refreshButton.disabled = true;
@@ -114,6 +118,7 @@ form.addEventListener("submit", async (event) => {
     const { sentences, speakers, numberedTranscript } = segmentTranscript(transcript);
     const { text, usage } = await activeProvider.generate({
       model: modelSelect.value,
+      system: EXTRACTION_INSTRUCTIONS,
       prompt: buildExtractionPrompt(numberedTranscript, speakers),
       schema: EXTRACTION_SCHEMA,
     });
@@ -127,10 +132,10 @@ form.addEventListener("submit", async (event) => {
     }
 
     showResult(JSON.stringify(extraction, null, 2));
-    renderPegboard(extraction);
-    boardSection.hidden = false;
+    const boardSaved = saveLatestBoard(extraction);
+    boardReady.hidden = !boardSaved;
     const removedNote = describeRemoved(removed);
-    status.textContent = `Extraction complete. The JSON passed validation in this page.${removedNote ? ` ${removedNote}` : ""}${usage ? ` Used ${usage.input.toLocaleString("en")} input and ${usage.output.toLocaleString("en")} output tokens.` : ""}`;
+    status.textContent = `Extraction complete. The JSON passed validation in this page.${removedNote ? ` ${removedNote}` : ""}${usage ? ` Used ${usage.input.toLocaleString("en")} input and ${usage.output.toLocaleString("en")} output tokens.` : ""}${boardSaved ? "" : " This browser blocks tab storage, so the board page cannot show it; the JSON is below."}`;
     copyButton.disabled = false;
   } catch (error) {
     status.textContent = error instanceof TypeError
@@ -163,6 +168,13 @@ function selectProvider() {
   ollamaOrigin.textContent = window.location.origin;
   loadModels();
 }
+
+// Back from signing in: put the transcript the user had pasted back in place.
+const draft = takeTranscriptDraft();
+if (draft && !transcriptInput.value) transcriptInput.value = draft;
+auth.getCurrentUser()
+  .then((user) => { signinNote.hidden = Boolean(user); })
+  .catch(() => {});
 
 for (const [id, adapter] of Object.entries(providers)) {
   if (typeof adapter.listModels !== "function" || typeof adapter.generate !== "function") continue;

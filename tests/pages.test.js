@@ -10,7 +10,7 @@ const read = (file) => readFileSync(`public/${file}`, "utf8");
 test("the public landing page links to the app and sample board", () => {
   const home = read("index.html");
   assert.match(home, /href="app\.html"/);
-  assert.match(home, /href="board\.html"/);
+  assert.match(home, /href="board\.html/);
 });
 
 test("no provider API keys or direct provider endpoints in browser code", () => {
