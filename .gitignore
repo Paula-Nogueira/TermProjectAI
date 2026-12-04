@@ -25,3 +25,6 @@ Thumbs.db
 
 # Firebase CLI deploy cache
 .firebase/
+
+# Firebase CLI and emulator logs
+*-debug.log
