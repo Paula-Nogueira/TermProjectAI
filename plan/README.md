@@ -45,6 +45,8 @@ Example: “Read `plan/02-submit-transcript-get-extraction.md` and `plan/01-scop
 
 ## Progress notes
 
+- Prompt inventory: added [`docs/PROMPTS.md`](../docs/PROMPTS.md) with the active extraction instructions and transcript template, output-schema outline, and the session invocation prompts.
+
 - Session 1 draft: a simplified source-linked contract is documented in the [`docs/DATA-CONTRACT.md`](../docs/DATA-CONTRACT.md), with a fictional fixture in [`public/sample-extraction.json`](../public/sample-extraction.json) (both originally in `fixtures/`). The original session plan remains unchanged.
 - Session 2: implemented the browser transcript form and validated JSON output. Development uses a locally running Ollama service called directly from the page, so it needs no Node backend or cloud API key; see the root README for startup steps. The provider adapter interface should remain compatible with external AI APIs, which must be called through a server endpoint that keeps credentials out of browser code. That endpoint and an external-provider adapter remain future work. This session does not include the pegboard.
 - Session 3: added `board.html` and `board.js` for a fixed, read-only pegboard using the fictional sample extraction. Relationship connectors and labels are drawn in SVG. Open `board.html` directly or follow the link from `Index.html`; the board works without Ollama.
