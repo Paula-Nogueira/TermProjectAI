@@ -56,6 +56,13 @@
               <code id="ollama-origin"></code>. Restart Ollama after changing the setting. Your browser may also ask
               permission to access the local network.
             </p>
+            <div id="huggingface-setup" hidden>
+              <label for="huggingface-token">Hugging Face token</label>
+              <input id="huggingface-token" type="password" name="huggingface-token" autocomplete="new-password"
+                autocapitalize="none" spellcheck="false" aria-describedby="huggingface-token-help"
+                placeholder="Paste your hf_… token">
+              <p id="huggingface-token-help" class="hint model-help">Paste a token with Inference Providers permission, then select <strong>Refresh models</strong>. It is sent through the local development server and is not saved in project files or browser storage. Switching providers or refreshing the page clears it.</p>
+            </div>
             <label for="model">Model</label>
             <div class="model-row">
               <select id="model" required aria-describedby="model-help">

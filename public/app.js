@@ -20,6 +20,12 @@ const geminiProvider = await import("./gemini-provider.js")
     async generate() { throw new Error(error.message || "Firebase AI Logic could not be initialized."); },
   }));
 const providers = { gemini: geminiProvider, ollama: ollamaProvider };
+// The HF token proxy exists only in `npm run dev`; Firebase Hosting stays on
+// Spark and never exposes this provider in the deployed app.
+if (["localhost", "127.0.0.1"].includes(location.hostname) && location.port !== "5000") {
+  const { huggingFaceLocalProvider } = await import("./huggingface-local-provider.js");
+  providers.huggingface = huggingFaceLocalProvider;
+}
 
 const form = document.querySelector("#transcript-form");
 const transcriptInput = document.querySelector("#transcript");
@@ -27,6 +33,8 @@ const providerSelect = document.querySelector("#provider");
 const providerHelp = document.querySelector("#provider-help");
 const ollamaSetup = document.querySelector("#ollama-setup");
 const ollamaOrigin = document.querySelector("#ollama-origin");
+const huggingFaceSetup = document.querySelector("#huggingface-setup");
+const huggingFaceTokenInput = document.querySelector("#huggingface-token");
 const modelSelect = document.querySelector("#model");
 const refreshButton = document.querySelector("#refresh-models");
 const submitButton = document.querySelector("#submit-button");
@@ -161,13 +169,24 @@ copyButton.addEventListener("click", async () => {
 function selectProvider() {
   provider = providers[providerSelect.value];
   const isOllama = provider?.id === "ollama";
+  const isHuggingFace = provider?.id === "huggingface";
+  if (isHuggingFace) provider.setToken(huggingFaceTokenInput.value.trim());
+  else {
+    if (providers.huggingface) providers.huggingface.setToken("");
+    huggingFaceTokenInput.value = "";
+  }
   providerHelp.textContent = isOllama
     ? "Use the Ollama service running on your own computer."
     : "Transcript text is sent to the selected provider.";
   ollamaSetup.hidden = !isOllama;
+  huggingFaceSetup.hidden = !isHuggingFace;
   ollamaOrigin.textContent = window.location.origin;
   loadModels();
 }
+
+huggingFaceTokenInput.addEventListener("input", () => {
+  if (provider?.id === "huggingface") provider.setToken(huggingFaceTokenInput.value.trim());
+});
 
 // Back from signing in: put the transcript the user had pasted back in place.
 const draft = takeTranscriptDraft();

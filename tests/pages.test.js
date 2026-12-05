@@ -14,9 +14,18 @@ test("the public landing page links to the app and sample board", () => {
 });
 
 test("no provider API keys or direct provider endpoints in browser code", () => {
-  for (const file of publicScripts) {
+  for (const file of publicScripts.filter((name) => name !== "huggingface-local-provider.js")) {
     assert.doesNotMatch(read(file), /generativelanguage\.googleapis\.com|router\.huggingface\.co|x-goog-api-key|Bearer /, file);
   }
+});
+
+test("Hugging Face is exposed only as a local same-origin provider", () => {
+  assert.match(read("app.js"), /location\.hostname.*location\.port !== "5000"/s);
+  assert.match(read("huggingface-local-provider.js"), /\/api\/huggingface\/models/);
+  assert.match(read("app.html"), /type="password" name="huggingface-token"/);
+  assert.match(read("huggingface-local-provider.js"), /Authorization: `Bearer \$\{token\}`/);
+  assert.doesNotMatch(read("huggingface-local-provider.js"), /localStorage|sessionStorage/);
+  assert.doesNotMatch(read("huggingface-local-provider.js"), /router\.huggingface\.co|x-goog-api-key/);
 });
 
 test("Firebase is started in one place only", () => {

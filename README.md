@@ -38,8 +38,9 @@ In the [Firebase Console](https://console.firebase.google.com/) for the project:
 
 1. Start the local web server: `npm.cmd run dev` (Windows) or `npm run dev`, then open `http://localhost:4173/app.html`.
 2. **Gemini:** the first time, open the browser console (F12). Firebase prints an **App Check debug token**. Register it in Firebase Console → App Check → Apps → *Manage debug tokens*. Keep it private. After that, Gemini works from localhost.
-3. Sign in (or create an account) with **Sign in** at the top of the page. Local runs use the real Firebase Authentication.
-4. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and the read-only pegboard appear on the page.
+3. (Optional) To use Hugging Face locally, select it in the provider menu, paste a Hugging Face token with Inference Providers permission into the password field, then choose **Refresh models**. The token is kept only in the open page's memory, sent to the local development server, and cleared when you switch providers or refresh. It is not written to project files or browser storage. Hugging Face appears only on the local development server, not on the Spark hosted site. Usage may cost money; check Hugging Face billing first.
+4. Sign in (or create an account) with **Sign in** at the top of the page. Local runs use the real Firebase Authentication.
+5. Choose a provider and model, paste a transcript, and select **Extract information**. The validated JSON and the read-only pegboard appear on the page.
 
 **Ollama:** install [Ollama](https://ollama.com/download), start it, and download a model, for example `ollama pull llama3.2`. From `localhost`, Ollama accepts requests by default. To use Ollama from the hosted site, each visitor runs Ollama on their own computer and sets `OLLAMA_ORIGINS` to the site's exact origin (shown in the page), then restarts Ollama ([Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx#how-do-i-allow-additional-web-origins-to-access-ollama)). Grant local-network access if the browser asks. Do not expose Ollama on a public network.
 
@@ -61,7 +62,7 @@ This publishes `public/` to `https://<project-id>.web.app`. After deploying, har
 
 - **Gemini free tier:** requests per minute and per day are limited per project (daily limits reset at midnight Pacific time). When a limit is hit, or Gemini is overloaded, the page says so; wait and retry, or switch to Ollama.
 - **Sign-in is checked in the page, not on a server.** Without Cloud Functions, nothing server-side verifies the Firebase ID token before Gemini is called; App Check is what stops other sites and scripts from using the project's Gemini access. This is a deliberate trade-off for the free plan (Session 5 of the plan assumed a server).
-- **Hugging Face** needs either a server to hold the token (Blaze) or users pasting their own token; it is not offered in the page for now. Free Hugging Face accounts get only a small monthly inference credit.
+- **Hugging Face** is offered only while using `npm.cmd run dev`. Enter its token in the local provider field; the local development server sends it to Hugging Face without saving it. It is not offered on Firebase Hosting because the Spark plan has no server-side proxy for the token.
 - Transcript text is sent to Google (Gemini) or stays on the user's computer (Ollama).
 
 ## Run the tests
@@ -94,6 +95,7 @@ public/                 Everything the site serves (Firebase Hosting root)
   transcript-segments.js  Numbers sentences; finds the podcast's speakers
   validation.js         Checks model output against the data contract
   ollama-provider.js    Ollama on the user's computer
+  huggingface-local-provider.js  Hugging Face through the local dev-server proxy only
   gemini-provider.js    Gemini through Firebase AI Logic
   gemini-response.js    Reads Gemini replies; friendly error messages
   firebase-app.js       Starts Firebase + App Check (once)
